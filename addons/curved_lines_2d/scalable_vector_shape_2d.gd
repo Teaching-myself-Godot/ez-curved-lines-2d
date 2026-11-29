@@ -296,8 +296,6 @@ var stroke_width := 10.0:
 ## is flagged on
 @export var clip_paths : Array[ScalableVectorShape2D] = []:
 	set(_clip_paths):
-		if _clip_paths:
-			_clip_paths = _clip_paths.filter(func(n): return is_instance_valid(n))
 		clip_paths = _clip_paths if clip_paths != null else []
 		for i in clip_paths.size():
 			if clip_paths[i] == self:

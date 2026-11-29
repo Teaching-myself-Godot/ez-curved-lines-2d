@@ -1,10 +1,11 @@
 # Changelog
 
-## 3.10.0
+## 3.10.2
 
 ### Added
 
 - New geometric operations tool button in create tab
+- Regression fix: editing `clip_paths` array via inspector works again
 
 ### Removed
 
