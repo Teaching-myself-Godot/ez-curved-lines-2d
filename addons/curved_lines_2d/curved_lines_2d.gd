@@ -181,6 +181,7 @@ var _last_skeleton : Skeleton2D = null
 
 # Generalized state handling helpers
 var _dragging_selection := false
+var _adding_points_at_end := true
 
 # Grid snap settings
 var _snap_dialog : AcceptDialog
@@ -1215,6 +1216,13 @@ func _draw_curve_def(viewport_control : Control, svs : ScalableVectorShape2D, co
 		_draw_crosshair(viewport_control, _vp_transform(svs.to_global(p) * mul), 2, 10, Color.RED, 2)
 
 
+func _draw_add_point_hint_line(viewport_control : Control, svs : ScalableVectorShape2D, p : Vector2) -> void:
+	if svs.curve.point_count > 0:
+		var mul := _get_svp_transform(svs)
+		var idx := svs.curve.point_count - 1 if _adding_points_at_end else 0
+		viewport_control.draw_line(_vp_transform(svs.to_global(svs.curve.get_point_position(idx)) * mul), p, svs.shape_hint_color, 0.5, true)
+
+
 func _draw_crosshair(viewport_control : Control, p : Vector2, orbit := 2.0, outer_orbit := 6.0,
 	color := Color.WHITE, width := 1) -> void:
 	if not _get_select_mode_button().button_pressed:
@@ -1237,6 +1245,7 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 	var p := _vp_transform(mouse_pos)
 
 	if _is_ctrl_or_cmd_pressed() and _hover_point_idx < 0 and svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed():
+		_draw_add_point_hint_line(viewport_control, svs, p)
 		_draw_crosshair(viewport_control, p)
 		_draw_hint(viewport_control, "- Click to add point here (Ctrl held)")
 	elif Input.is_key_pressed(KEY_SHIFT):
