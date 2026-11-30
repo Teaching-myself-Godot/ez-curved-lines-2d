@@ -784,10 +784,10 @@ func curve_changed():
 	should_update_curve = true
 
 
-func _reversed_curve() -> Curve2D:
+func _reversed_curve(_curve := curve) -> Curve2D:
 	var new_curve := Curve2D.new()
-	for i in range(curve.point_count - 1, -1, -1):
-		new_curve.add_point(curve.get_point_position(i), curve.get_point_out(i), curve.get_point_in(i))
+	for i in range(_curve.point_count - 1, -1, -1):
+		new_curve.add_point(_curve.get_point_position(i), _curve.get_point_out(i), _curve.get_point_in(i))
 	return new_curve
 
 
