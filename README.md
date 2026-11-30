@@ -519,6 +519,8 @@ The select tool now also hosts [its own settings form](#the-select-tool-settings
 
 Using `Ctrl`[^5] + `Left Click` you can add a point anywhere in the 2D viewport, while your shape is selected.
 
+By using `Ctrl` + `Left Click` on either end-point of the line you can pick which side of the line you want to draw your new points from.
+
 [^5]: Use `Cmd` in stead of `Ctrl` on a mac
 
 By double clicking on a line segment you can add a point _inbetween_ 2 existing points:
