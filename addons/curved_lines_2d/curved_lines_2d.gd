@@ -1271,7 +1271,7 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 
 
 func _draw_closest_point_on_curve(viewport_control : Control, svs : ScalableVectorShape2D) -> void:
-	if _hover_closest_point_on_curve:
+	if _hover_closest_point_on_curve and _hover_point_idx < 0:
 		var hint := ""
 		var mul := _get_svp_transform(svs)
 		var md_p := _hover_closest_point_on_curve
