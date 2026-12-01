@@ -109,8 +109,6 @@ var select_mode_button : Button
 var undo_redo : EditorUndoRedoManager
 var in_undo_redo_transaction := false
 var shape_preview : Curve2D = null
-var current_cutout_shape := ScalableVectorShape2D.ShapeType.RECT
-var current_clip_operation := Geometry2D.OPERATION_DIFFERENCE
 
 enum UndoRedoActionType {
 	UNSPECIFIED, DRAGGING_POINT, DRAGGING_CP
@@ -3294,12 +3292,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		return false
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		if _is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed() and Input.is_key_pressed(KEY_SHIFT):
-			if not event.is_pressed():
-				current_clip_operation += 1
-				current_clip_operation = 2 if current_clip_operation < 0 else current_clip_operation
-				current_clip_operation = 0 if current_clip_operation > 2 else current_clip_operation
-			return true
 		if (_is_svs_valid(current_selection) and Input.is_key_pressed(KEY_ALT)
 						and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH
 						and event.is_pressed()
@@ -3342,12 +3334,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if (event is InputEventMouseButton and Input.is_key_pressed(KEY_SHIFT) and
 			event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]):
 		if _is_svs_valid(current_selection):
-			if _is_ctrl_or_cmd_pressed():
-				if not event.is_pressed():
-					current_cutout_shape += 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
-					current_cutout_shape = 2 if current_cutout_shape < 0 else current_cutout_shape
-					current_cutout_shape = 0 if current_cutout_shape > 2 else current_cutout_shape
-				return true
 			if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				_resize_shape(current_selection, 0.99)
 			else:
