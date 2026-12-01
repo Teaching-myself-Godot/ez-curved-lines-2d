@@ -1069,7 +1069,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 					else:
 						hint_txt += "\n - Hold Alt + Drag to create mirrored curve handles"
 					hint_txt += (
-						"\n - Ctrl + Shift + Click to %s point %s multiple point select" % [
+						"\n - Shift + Click to %s point %s multiple point select" % [
 						"remove" if _hover_point_idx in MultiSelectHandler.selection(svs) else "add",
 						"from" if _hover_point_idx in MultiSelectHandler.selection(svs) else "to"
 					])
@@ -3204,7 +3204,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_handle_has_hover(current_selection), _hover_point_idx,
 					_get_points_in_viewport_area
 			)
-			if _is_ctrl_or_cmd_pressed() and Input.is_key_pressed(KEY_SHIFT):
+			if Input.is_key_pressed(KEY_SHIFT):
 				_set_handle_hover(mouse_pos, current_selection)
 			update_overlays()
 			return true

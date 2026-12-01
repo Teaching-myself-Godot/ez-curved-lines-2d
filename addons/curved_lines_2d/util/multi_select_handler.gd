@@ -7,26 +7,24 @@ static var selection_area := Rect2(Vector2.ZERO, Vector2.ZERO)
 static var _stored_positions : Dictionary[int, Vector2] = {}
 static var _stashed_selected_points : Array = []
 
-static func _is_ctrl_shift_held_on_point_handle(event : InputEvent,
+static func _is_shift_held_on_point_handle(event : InputEvent,
 			handle_has_hover : bool, hover_point_idx : int) -> bool:
 	if hover_point_idx < 0:
 		return false
 	else:
 		return (
 			event is InputEventMouseButton and
-			(event as InputEventMouseButton).shift_pressed and
-			(event as InputEventMouseButton).is_command_or_control_pressed()
+			(event as InputEventMouseButton).shift_pressed
 		) or (
 			event is InputEventMouseMotion and
-			(event as InputEventMouseMotion).shift_pressed and
-			(event as InputEventMouseMotion).is_command_or_control_pressed()
+			(event as InputEventMouseMotion).shift_pressed
 		)
 
 
-static func _is_ctrl_shift_click_on_point_handle(event : InputEvent,
+static func _is_shift_click_on_point_handle(event : InputEvent,
 			handle_has_hover : bool, hover_point_idx : int):
 	return (
-		_is_ctrl_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
+		_is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
 			and
 		(event is InputEventMouseButton) and
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and
@@ -141,13 +139,13 @@ static func delete_points(event : InputEvent, svs : ScalableVectorShape2D) -> bo
 static func is_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			handle_has_hover : bool, hover_point_idx : int) -> bool:
 	if handle_has_hover:
-		return _is_ctrl_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
+		return _is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
 	return _is_dragging(event, svs) or _is_drag_button_event(event, svs)
 
 
 static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			handle_has_hover : bool, hover_point_idx : int, area_check : Callable) -> void:
-	if _is_ctrl_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+	if _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
 		if svs not in selected_points:
 			selected_points[svs] = []
 		if hover_point_idx in selected_points[svs]:
