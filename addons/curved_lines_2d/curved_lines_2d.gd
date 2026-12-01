@@ -1282,8 +1282,6 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 		if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 			hint += "- Use Shift + Drag to select multiple points / controls\n"
 		hint += "- Hold Shift to resize shape with mousewheel"
-		if svs.has_fine_point(_svp_mouse_pos(mouse_pos, svs)):
-			hint += "\n- Double click to subdivide all curve segments"
 		_draw_hint(viewport_control, hint)
 
 
@@ -1312,9 +1310,11 @@ func _draw_closest_point_on_curve(viewport_control : Control, svs : ScalableVect
 				if svs.curve.point_count > 1:
 					if Input.is_key_pressed(KEY_ALT):
 						hint += "\n- Left Click to add point halfway the line (Alt held)"
+						hint += "\n- Right Click to subdivide entire curve (Alt held)"
 					else:
 						hint = "- Double click to add point on the line"
-						hint += "\n- Alt + Click to add point halfway the line"
+						hint += "\n- Alt + Left Click to add point halfway the line"
+						hint += "\n- Alt + Right Click to subdivide entire curve"
 						if md_p.before_segment < svs.curve.point_count:
 							hint += "\n- Drag to change curve"
 							hint += "\n- Right click to convert line segment to arc"
@@ -3280,9 +3280,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				if event.double_click:
 					_add_color_stop(current_selection, mouse_pos)
 				return true
-			elif _is_svs_valid(current_selection) and current_selection.has_fine_point(_svp_mouse_pos(mouse_pos, current_selection)) and event.double_click:
-				_subdivide_curve(current_selection)
-				return true
 			elif Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 				var results := _find_scalable_vector_shape_2d_nodes_at(mouse_pos)
 				var refined_result := results.filter(func(x):
@@ -3331,7 +3328,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_remove_color_stop(current_selection, _hover_gradient_color_stop_idx)
 			return true
 		elif _is_svs_valid(current_selection) and _hover_closest_point_on_curve:
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and event.is_pressed():
+				if Input.is_key_pressed(KEY_ALT):
+					_subdivide_curve(current_selection)
+					return true
 				var cp_md = _hover_closest_point_on_curve
 				if current_selection.is_arc_start(cp_md.before_segment - 1):
 					_remove_arc(current_selection, cp_md.before_segment - 1)

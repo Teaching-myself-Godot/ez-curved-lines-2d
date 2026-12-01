@@ -534,11 +534,7 @@ By holding alt and left-clicking while hovering over a line segment you add a po
 
 ## Subdividing a shape
 
-Double click on a shape without hovering over an edge to subdivide all edges on the shape:
-
-![subdivide shape](./addons/curved_lines_2d/screenshots/subdivide.gif)
-
-
+Hold Alt and press Right Click on the edge of a shape subdivide all edges on the shape.
 
 ## Bending a curve
 
