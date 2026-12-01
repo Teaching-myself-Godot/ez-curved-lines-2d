@@ -6,6 +6,7 @@
 
 - Edit Tool: select the end point to add new points from by using ctrl + click on this point
 - A hint line is now shown when holding control to add points
+- Edit Tool: Select all points using Shift+A
 
 ### Changed
 

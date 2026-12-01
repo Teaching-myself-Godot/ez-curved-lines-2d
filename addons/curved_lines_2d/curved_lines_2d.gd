@@ -3228,6 +3228,9 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	else:
 		_locking_vp_horizontal_scrollbar = false
 		_locking_vp_vertical_scrollbar = false
+	if event is InputEventKey and event.keycode == KEY_A and event.is_pressed() and event.shift_pressed and _is_svs_valid(current_selection):
+		MultiSelectHandler.select_all_points(current_selection)
+		return true
 
 	if event is InputEventKey and event.keycode == KEY_ALT and event.is_pressed() and _is_svs_valid(current_selection) and not Input.is_key_pressed(KEY_SHIFT):
 		_set_handle_hover(_svp_mouse_pos(

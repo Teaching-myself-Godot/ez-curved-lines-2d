@@ -177,6 +177,14 @@ static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 		clear_selection_area()
 
 
+static func select_all_points(svs : ScalableVectorShape2D) -> void:
+	if svs not in selected_points:
+		selected_points[svs] = []
+	for i in svs.curve.point_count:
+		if i not in selected_points[svs]:
+			selected_points[svs].append(i)
+
+
 static func select_points_in_area(svs : ScalableVectorShape2D, area_check : Callable) -> void:
 	if svs not in selected_points:
 		selected_points[svs] = []
