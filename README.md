@@ -548,9 +548,9 @@ Holding the mouse over line segment you can start dragging it to turn it into a 
 
 ## Creating, mirroring and dragging control point handles
 
-When you have new node you can drag out curve manipulation control points while holding the `Shift` button. The 2 control points will be mirrored for a symmetrical / round effect.
+When you have new node you can drag out curve manipulation control points while holding the `Alt` button. The 2 control points will be mirrored for a symmetrical / round effect.
 
-Dragging control point handles while holding `Shift` will keep them mirrored / round:
+Dragging control point handles while holding `Alt` will keep them mirrored / round:
 
 ![mirrored handle manipulation](./addons/curved_lines_2d/screenshots/07-mirrored-handles.png)
 

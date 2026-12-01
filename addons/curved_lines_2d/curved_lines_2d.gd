@@ -910,10 +910,11 @@ func _draw_control_point_handle(viewport_control : Control, svs : ScalableVector
 			var hint_txt := "Control point " + prefix
 			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 				hint_txt += "\n - Drag to move\n - Right click to delete"
-				hint_txt += "\n - Hold Shift + Drag to move mirrored"
 			if Input.is_key_pressed(KEY_ALT):
+				hint_txt += "\n - Drag to move mirrored (Alt held)"
 				hint_txt += "\n - Right Click to set exact global position (Alt held)"
 			else:
+				hint_txt += "\n - Hold Alt + Drag to move mirrored"
 				hint_txt += "\n - Alt + Right Click to set exact global position"
 			return hint_txt
 	return ""
@@ -1065,10 +1066,10 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 								"\n - Ctrl + Click to pick this point to add points to"
 							)
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-					if Input.is_key_pressed(KEY_SHIFT):
-						hint_txt += "\n - Drag to create mirrored curve handles (Shift held)"
+					if Input.is_key_pressed(KEY_ALT):
+						hint_txt += "\n - Drag to create mirrored curve handles (Alt held)"
 					else:
-						hint_txt += "\n - Hold Shift + Drag to create mirrored curve handles"
+						hint_txt += "\n - Hold Alt + Drag to create mirrored curve handles"
 					hint_txt += (
 						"\n - Ctrl + Shift + Click to %s point %s multiple point select" % [
 						"remove" if _hover_point_idx in MultiSelectHandler.selection(svs) else "add",
@@ -1962,7 +1963,7 @@ func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mou
 	if idx == 0:
 		idx = current_selection.curve.point_count - 1
 
-	var cp_in_is_cp_out_of_loop_start := (Input.is_key_pressed(KEY_SHIFT) and
+	var cp_in_is_cp_out_of_loop_start := (Input.is_key_pressed(KEY_ALT) and
 			not(idx == current_selection.curve.point_count - 1
 					and not current_selection.is_curve_closed())
 	)
@@ -2092,7 +2093,7 @@ func _update_curve_cp_out_position(current_selection : ScalableVectorShape2D, mo
 	if idx == current_selection.curve.point_count - 1:
 		idx = 0
 
-	var cp_out_is_cp_in_of_loop_end := (Input.is_key_pressed(KEY_SHIFT)
+	var cp_out_is_cp_in_of_loop_end := (Input.is_key_pressed(KEY_ALT)
 			and not(idx == 0 and not current_selection.is_curve_closed()))
 
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_CP):
@@ -3377,7 +3378,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					var pt_idx : int = _hover_point_idx
 					if current_selection.shape_type != ScalableVectorShape2D.ShapeType.PATH:
 						_update_rect_dimensions(current_selection, mouse_pos)
-					elif Input.is_key_pressed(KEY_SHIFT):
+					elif Input.is_key_pressed(KEY_ALT):
 						if pt_idx == 0:
 							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx)
 						else:
