@@ -181,6 +181,7 @@ var _last_skeleton : Skeleton2D = null
 
 # Generalized state handling helpers
 var _dragging_selection := false
+var _adding_points_at_end := true
 
 # Grid snap settings
 var _snap_dialog : AcceptDialog
@@ -1045,7 +1046,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 					hint_txt += " - Drag to resize rectange\n - Hold Ctrl to resize out from the offset position"
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.ELLIPSE:
 					hint_txt += " - Drag to resize ellipse\n - Hold Ctrl to resize out from the offset position"
-				else:
+				elif not Input.is_key_pressed(KEY_SHIFT):
 					hint_txt += " - Drag to move"
 				if svs.is_curve_closed():
 					hint_txt += "\n - Double click to break loop"
@@ -1056,6 +1057,13 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 						(i == handles.size() - 1 and i > 1)
 					):
 						hint_txt += "\n - Double click to close loop"
+					if not svs.is_curve_closed() and handles.size() > 1:
+						if i == 0 or i == handles.size() - 1:
+							hint_txt += (
+								"\n - Click to pick this point to add points to (Ctrl held)"
+									if _is_ctrl_or_cmd_pressed() else
+								"\n - Ctrl + Click to pick this point to add points to"
+							)
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					if Input.is_key_pressed(KEY_SHIFT):
 						hint_txt += "\n - Drag to create mirrored curve handles (Shift held)"
@@ -1215,6 +1223,13 @@ func _draw_curve_def(viewport_control : Control, svs : ScalableVectorShape2D, co
 		_draw_crosshair(viewport_control, _vp_transform(svs.to_global(p) * mul), 2, 10, Color.RED, 2)
 
 
+func _draw_add_point_hint_line(viewport_control : Control, svs : ScalableVectorShape2D, p : Vector2) -> void:
+	if svs.curve.point_count > 0:
+		var mul := _get_svp_transform(svs)
+		var idx := svs.curve.point_count - 1 if _adding_points_at_end else 0
+		viewport_control.draw_line(_vp_transform(svs.to_global(svs.curve.get_point_position(idx)) * mul), p, svs.shape_hint_color, 0.5, true)
+
+
 func _draw_crosshair(viewport_control : Control, p : Vector2, orbit := 2.0, outer_orbit := 6.0,
 	color := Color.WHITE, width := 1) -> void:
 	if not _get_select_mode_button().button_pressed:
@@ -1237,6 +1252,7 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 	var p := _vp_transform(mouse_pos)
 
 	if _is_ctrl_or_cmd_pressed() and _hover_point_idx < 0 and svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed():
+		_draw_add_point_hint_line(viewport_control, svs, p)
 		_draw_crosshair(viewport_control, p)
 		_draw_hint(viewport_control, "- Click to add point here (Ctrl held)")
 	elif Input.is_key_pressed(KEY_SHIFT):
@@ -1271,7 +1287,7 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 
 
 func _draw_closest_point_on_curve(viewport_control : Control, svs : ScalableVectorShape2D) -> void:
-	if _hover_closest_point_on_curve:
+	if _hover_closest_point_on_curve and _hover_point_idx < 0:
 		var hint := ""
 		var mul := _get_svp_transform(svs)
 		var md_p := _hover_closest_point_on_curve
@@ -2211,7 +2227,7 @@ func _add_point_to_curve(svs : ScalableVectorShape2D, local_pos : Vector2,
 		undo_redo.add_undo_method(svs.curve, 'remove_point', idx)
 		undo_redo.add_undo_method(svs.arc_list, 'handle_point_removed_at_index', idx)
 
-	if svs.deformation_map:
+	if svs.deformation_map and idx > -1:
 		var new_deformation_map := svs.deformation_map.duplicate()
 		for i in range(idx, svs.curve.point_count):
 			if i in svs.deformation_map:
@@ -2262,7 +2278,25 @@ func _remove_arc(svs : ScalableVectorShape2D, start_point_idx : int) -> void:
 func _add_point_on_position(svs : ScalableVectorShape2D, pos : Vector2) -> void:
 	if svs.shape_type != ScalableVectorShape2D.ShapeType.PATH:
 		return
-	_add_point_to_curve(svs, svs.to_local(pos))
+	if _adding_points_at_end:
+		_add_point_to_curve(svs, svs.to_local(pos))
+	else:
+		var new_curve := svs._reversed_curve()
+		new_curve.add_point(svs.to_local(pos))
+		new_curve = svs._reversed_curve(new_curve)
+		undo_redo.create_action("Add point at beginning of curve")
+		undo_redo.add_do_property(svs, 'curve', new_curve)
+		undo_redo.add_undo_property(svs, 'curve', svs.curve)
+		undo_redo.add_do_method(svs.arc_list, 'handle_point_added_at_index', 0)
+		undo_redo.add_undo_method(svs.arc_list, 'handle_point_removed_at_index', 0)
+		if svs.deformation_map:
+			var new_deformation_map := svs.deformation_map.duplicate()
+			for i in range(svs.curve.point_count):
+				if i in svs.deformation_map:
+					new_deformation_map[i + 1] = svs.deformation_map[i]
+			undo_redo.add_do_property(svs, 'deformation_map', new_deformation_map)
+			undo_redo.add_undo_property(svs, 'deformation_map', svs.deformation_map.duplicate())
+		undo_redo.commit_action()
 
 
 func _add_point_on_curve_segment(svs : ScalableVectorShape2D, subdivide := false) -> void:
@@ -3226,11 +3260,18 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 							_is_snapped_to_pixel(),
 							_get_snap_resolution()
 					)
+				elif (_is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed()
+						and event.is_pressed()
+						and not current_selection.is_curve_closed()):
+							if _hover_point_idx == 0:
+								_adding_points_at_end = false
+							elif _hover_point_idx == current_selection.curve.point_count - 1:
+								_adding_points_at_end = true
 				return true
 			elif _is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed():
 				if _is_snapped_to_pixel():
 					mouse_pos = mouse_pos.snapped(_get_snap_resolution())
-				if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not current_selection.is_curve_closed():
+				if event.is_pressed() and not current_selection.is_curve_closed():
 					_add_point_on_position(current_selection, mouse_pos)
 				return true
 			elif _is_svs_valid(current_selection) and _hover_closest_point_on_curve:

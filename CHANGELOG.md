@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.11.0
+
+### Added
+
+- Edit Tool: select the end point to add new points from by using ctrl + click on this point
+- A hint line is now shown when holding control to add points
+
+### Changed
+
+- Bugfix: Deformation map stays in tact when adding points
+
 ## 3.10.2
 
 ### Added
