@@ -3200,10 +3200,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				update_overlays()
 		if MultiSelectHandler.is_selecting(event, current_selection,
 				_handle_has_hover(current_selection), _hover_point_idx):
-			MultiSelectHandler.handle_selecting(event, current_selection,
+			var last_sel := MultiSelectHandler.handle_selecting(event, current_selection,
 					_handle_has_hover(current_selection), _hover_point_idx,
 					_get_points_in_viewport_area
 			)
+			if last_sel > -1:
+				_adding_points_at_end = false if last_sel == 0 else true
 			if Input.is_key_pressed(KEY_SHIFT):
 				_set_handle_hover(mouse_pos, current_selection)
 			update_overlays()
@@ -3256,11 +3258,9 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_toggle_loop_if_applies(current_selection, _hover_point_idx)
 				elif (_is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed()
 						and event.is_pressed()
-						and not current_selection.is_curve_closed()):
-							if _hover_point_idx == 0:
-								_adding_points_at_end = false
-							elif _hover_point_idx == current_selection.curve.point_count - 1:
-								_adding_points_at_end = true
+						and not current_selection.is_curve_closed()
+						and (_hover_point_idx == 0 or _hover_point_idx == current_selection.curve.point_count - 1)):
+					_toggle_loop_if_applies(current_selection, 0)
 				return true
 			elif _is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed():
 				if _is_snapped_to_pixel():
