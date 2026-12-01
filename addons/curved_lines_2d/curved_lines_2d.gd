@@ -1056,13 +1056,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 						(i == handles.size() - 1 and i > 1)
 					):
 						hint_txt += "\n - Double click to close loop"
-					if not svs.is_curve_closed() and handles.size() > 1:
-						if i == 0 or i == handles.size() - 1:
-							hint_txt += (
-								"\n - Click to pick this point to add points to (Ctrl held)"
-									if _is_ctrl_or_cmd_pressed() else
-								"\n - Ctrl + Click to pick this point to add points to"
-							)
+
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					if Input.is_key_pressed(KEY_ALT):
 						hint_txt += "\n - Drag to create mirrored curve handles (Alt held)"
