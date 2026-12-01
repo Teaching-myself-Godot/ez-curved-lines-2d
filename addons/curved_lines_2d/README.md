@@ -576,7 +576,7 @@ You can delete points and control points by using right click.
 
 ## Setting the global position of a point / curve handle manually
 
-Using `Alt+Click` you can now open a form to set the global position of a point manually:
+Using `Alt + Right Click` you can now open a form to set the global position of a point manually:
 
 ![global position popup dialog](./screenshots/global_position_popup.png)
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.11.0
+## 3.11.1
 
 ### Added
 
@@ -9,6 +9,7 @@
 
 ### Changed
 
+- Alt + Right Click to set global position of point & handle in stead of Alt + Left Click
 - Bugfix: Deformation map stays in tact when adding points
 
 ## 3.10.2

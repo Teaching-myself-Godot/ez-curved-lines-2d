@@ -912,9 +912,9 @@ func _draw_control_point_handle(viewport_control : Control, svs : ScalableVector
 				hint_txt += "\n - Drag to move\n - Right click to delete"
 				hint_txt += "\n - Hold Shift + Drag to move mirrored"
 			if Input.is_key_pressed(KEY_ALT):
-				hint_txt += "\n - Click to set exact global position (Alt held)"
+				hint_txt += "\n - Right Click to set exact global position (Alt held)"
 			else:
-				hint_txt += "\n - Alt + Click to set exact global position"
+				hint_txt += "\n - Alt + Right Click to set exact global position"
 			return hint_txt
 	return ""
 
@@ -1075,9 +1075,9 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 						"from" if _hover_point_idx in MultiSelectHandler.selection(svs) else "to"
 					])
 					if Input.is_key_pressed(KEY_ALT):
-						hint_txt += "\n - Click to set exact global position (Alt held)"
+						hint_txt += "\n - Right Click to set exact global position (Alt held)"
 					else:
-						hint_txt += "\n - Alt + Click to set exact global position"
+						hint_txt += "\n - Alt + Right Click to set exact global position"
 
 	var gradient_handles := svs.get_gradient_handles()
 	if not gradient_handles.is_empty():
@@ -3252,14 +3252,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			if _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
 				if event.double_click and _hover_point_idx > -1:
 					_toggle_loop_if_applies(current_selection, _hover_point_idx)
-				elif (_is_svs_valid(current_selection) and Input.is_key_pressed(KEY_ALT)
-						and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH
-						and _curve_control_has_hover(current_selection)):
-					set_global_position_popup_panel.popup_with_value(
-							_get_hovered_handle_metadata(current_selection),
-							_is_snapped_to_pixel(),
-							_get_snap_resolution()
-					)
 				elif (_is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed()
 						and event.is_pressed()
 						and not current_selection.is_curve_closed()):
@@ -3310,10 +3302,17 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				current_clip_operation = 2 if current_clip_operation < 0 else current_clip_operation
 				current_clip_operation = 0 if current_clip_operation > 2 else current_clip_operation
 			return true
-		if Input.is_key_pressed(KEY_ALT) and _hover_point_idx > -1 and not event.is_pressed():
-			_toggle_loop_if_applies(current_selection, _hover_point_idx)
+		if (_is_svs_valid(current_selection) and Input.is_key_pressed(KEY_ALT)
+						and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH
+						and event.is_pressed()
+						and _curve_control_has_hover(current_selection)):
+			set_global_position_popup_panel.popup_with_value(
+					_get_hovered_handle_metadata(current_selection),
+					_is_snapped_to_pixel(),
+					_get_snap_resolution()
+			)
 			return true
-		if _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
+		elif _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _is_ctrl_or_cmd_pressed():
 				if _hover_point_idx > -1 and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					_remove_point_from_curve(current_selection, _hover_point_idx)
@@ -3330,7 +3329,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				elif _hover_gradient_color_stop_idx > -1:
 					_remove_color_stop(current_selection, _hover_gradient_color_stop_idx)
 			return true
-		if _is_svs_valid(current_selection) and _hover_closest_point_on_curve:
+		elif _is_svs_valid(current_selection) and _hover_closest_point_on_curve:
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 				var cp_md = _hover_closest_point_on_curve
 				if current_selection.is_arc_start(cp_md.before_segment - 1):
