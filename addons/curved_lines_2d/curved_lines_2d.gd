@@ -1156,6 +1156,8 @@ func _is_inside_edit_group(svs : ScalableVectorShape2D) -> bool:
 
 
 func _set_handle_hover(g_mouse_pos : Vector2, svs : ScalableVectorShape2D) -> void:
+	if Input.is_key_pressed(KEY_SHIFT) and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
 	var mouse_pos := _vp_transform(g_mouse_pos)
 	var handles = svs.get_curve_handles()
 	var gradient_handles = svs.get_gradient_handles()
@@ -1745,6 +1747,7 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					.map(_vp_transform), VIEWPORT_ORANGE, 2.0)
 			_draw_curve(viewport_control, result)
 			_draw_handles(viewport_control, result)
+
 			if (not _handle_has_hover(result)) or (_is_ctrl_or_cmd_pressed() and not Input.is_key_pressed(KEY_SHIFT)):
 				if result.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					if _hover_closest_point_on_curve:

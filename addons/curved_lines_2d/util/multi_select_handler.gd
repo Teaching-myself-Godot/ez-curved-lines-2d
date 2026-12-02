@@ -138,8 +138,6 @@ static func delete_points(event : InputEvent, svs : ScalableVectorShape2D) -> bo
 
 static func is_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			handle_has_hover : bool, hover_point_idx : int) -> bool:
-	if handle_has_hover:
-		return _is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
 	return _is_dragging(event, svs) or _is_drag_button_event(event, svs)
 
 
