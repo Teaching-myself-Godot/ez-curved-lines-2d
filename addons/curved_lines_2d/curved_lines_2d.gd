@@ -3359,9 +3359,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					if current_selection.shape_type != ScalableVectorShape2D.ShapeType.PATH:
 						_update_rect_dimensions(current_selection, mouse_pos)
 					elif Input.is_key_pressed(KEY_ALT):
+						_hover_point_idx = -1
 						if pt_idx == 0:
+							_hover_cp_out_idx = 0
 							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, true)
 						else:
+							_hover_cp_in_idx = pt_idx
 							_update_curve_cp_in_position(current_selection, mouse_pos, pt_idx, true)
 					else:
 						_update_curve_point_position(current_selection, mouse_pos, pt_idx)
