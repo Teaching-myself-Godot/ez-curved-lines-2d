@@ -88,7 +88,8 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 		Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	):
 		var pos_before := svs.curve.get_point_position(hover_point_idx)
-		svs.set_global_curve_point_position(mouse_pos, hover_point_idx, is_snapped_to_pixed, snap_resolution)
+		svs.set_global_curve_point_position(mouse_pos, hover_point_idx, is_snapped_to_pixed, snap_resolution,
+				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale())
 		var pos_after := svs.curve.get_point_position(hover_point_idx)
 		var delta := pos_after - pos_before
 		for i in selection(svs):

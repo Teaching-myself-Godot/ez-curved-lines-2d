@@ -1395,10 +1395,14 @@ func rotate_points_by(angle : float, rotation_origin := Vector2.ZERO, lst := [])
 
 
 func set_global_curve_point_position(global_pos : Vector2, point_idx : int, snapped : bool,
-			snap : Vector2) -> void:
+			snap : Vector2, vp_zoom := Vector2.ONE) -> void:
 	if curve.point_count > point_idx:
 		if snapped:
 			global_pos = snapped(global_pos, Vector2.ONE * snap)
+		elif point_idx == 0 and (global_pos * vp_zoom).distance_to(to_global(curve.get_point_position(curve.point_count - 1)) * vp_zoom) < 8.0:
+			global_pos = to_global(curve.get_point_position(curve.point_count - 1))
+		elif point_idx == curve.point_count - 1 and (global_pos * vp_zoom).distance_to(to_global(curve.get_point_position(0)) * vp_zoom) < 8.0:
+			global_pos = to_global(curve.get_point_position(0))
 		curve.set_point_position(point_idx, to_undeformed_position(global_pos, point_idx))
 
 

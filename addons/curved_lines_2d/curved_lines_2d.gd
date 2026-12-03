@@ -108,6 +108,7 @@ var scalable_vector_shapes_2d_dock
 var select_mode_button : Button
 var undo_redo : EditorUndoRedoManager
 var in_undo_redo_transaction := false
+var _curve_under_edit_is_closed := false
 var shape_preview : Curve2D = null
 
 enum UndoRedoActionType {
@@ -1847,7 +1848,8 @@ func _commit_undo_redo_transaction() -> void:
 		undo_redo.callv('add_undo_property', undo_prop)
 	undo_redo.commit_action(false)
 	undo_redo_transaction = {
-		UndoRedoEntry.NAME: name,
+		UndoRedoEntry.ACTION_TYPE: UndoRedoActionType.UNSPECIFIED,
+		UndoRedoEntry.NAME: "",
 		UndoRedoEntry.DOS: [],
 		UndoRedoEntry.UNDOS: [],
 		UndoRedoEntry.UNDO_PROPS: [],
@@ -1875,8 +1877,9 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_POINT):
 		_commit_undo_redo_transaction()
 	if not in_undo_redo_transaction:
+		_curve_under_edit_is_closed = current_selection.is_curve_closed()
 		_start_undo_redo_transaction("Move point on " + str(current_selection), UndoRedoActionType.DRAGGING_POINT)
-		if idx == 0 and current_selection.is_curve_closed():
+		if idx == 0 and _curve_under_edit_is_closed:
 			var idx_1 = current_selection.curve.point_count - 1
 			undo_redo_transaction[UndoRedoEntry.UNDOS].append([
 				current_selection.curve, 'set_point_position', idx_1, current_selection.curve.get_point_position(idx_1)
@@ -1886,20 +1889,25 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 		])
 
 	undo_redo_transaction[UndoRedoEntry.DOS] = []
-	if idx == 0 and current_selection.is_curve_closed():
+	if idx == 0 and _curve_under_edit_is_closed:
 		var idx_1 = current_selection.curve.point_count - 1
 		undo_redo_transaction[UndoRedoEntry.DOS].append([
 				current_selection, 'set_global_curve_point_position', mouse_pos, idx_1,
-				_is_snapped_to_pixel(), _get_snap_resolution()
+				_is_snapped_to_pixel(), _get_snap_resolution(),
+				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
 		])
 		current_selection.set_global_curve_point_position(mouse_pos, idx_1,
-				_is_snapped_to_pixel(), _get_snap_resolution())
+				_is_snapped_to_pixel(), _get_snap_resolution(),
+				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale())
 	undo_redo_transaction[UndoRedoEntry.DOS].append([
 			current_selection, 'set_global_curve_point_position', mouse_pos, idx,
-			_is_snapped_to_pixel(), _get_snap_resolution()
+			_is_snapped_to_pixel(), _get_snap_resolution(),
+			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
 	])
 	current_selection.set_global_curve_point_position(mouse_pos, idx,
-			_is_snapped_to_pixel(), _get_snap_resolution())
+			_is_snapped_to_pixel(), _get_snap_resolution(),
+			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
+	)
 
 
 func _update_rect_dimensions(svs : ScalableVectorShape2D, mouse_pos : Vector2) -> void:
