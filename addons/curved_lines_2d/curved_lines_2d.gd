@@ -1955,7 +1955,7 @@ func _update_rect_corner_radius(svs : ScalableVectorShape2D, mouse_pos : Vector2
 
 
 func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mouse_pos : Vector2, idx : int, mirrored : bool) -> void:
-	if idx == 0:
+	if idx == 0 and current_selection.is_curve_closed():
 		idx = current_selection.curve.point_count - 1
 
 	var cp_in_is_cp_out_of_loop_start := (mirrored and
@@ -2085,7 +2085,7 @@ func _remove_color_stop(svs : ScalableVectorShape2D, remove_idx : int) -> void:
 
 
 func _update_curve_cp_out_position(current_selection : ScalableVectorShape2D, mouse_pos : Vector2, idx : int, mirrored : bool) -> void:
-	if idx == current_selection.curve.point_count - 1:
+	if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
 		idx = 0
 
 	var cp_out_is_cp_in_of_loop_end := (mirrored
@@ -3258,6 +3258,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 				if event.is_pressed() and not current_selection.is_curve_closed():
 					_add_point_on_position(current_selection, mouse_pos)
+					_set_handle_hover(mouse_pos, current_selection)
 				return true
 			elif _is_svs_valid(current_selection) and _hover_closest_point_on_curve:
 				var cp_md : ClosestPointOnCurveMeta = _hover_closest_point_on_curve
@@ -3343,6 +3344,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				current_selection)
 		_select_hinted_svs = []
 
+		# [DRAG CURVE SEGMENT]
 		if (_is_svs_valid(current_selection)
 				and not _handle_has_hover(current_selection)
 				and _hover_closest_point_on_curve
@@ -3354,14 +3356,27 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		if _is_svs_valid(current_selection):
 			if _hover_closest_point_on_curve:
 				_hover_closest_point_on_curve = null
+		# [/ DRAG CURVE SEGMENT]
 
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _is_svs_valid(current_selection):
 			if _handle_has_hover(current_selection):
 				if _hover_point_idx > -1:
 					var pt_idx : int = _hover_point_idx
 					if current_selection.shape_type != ScalableVectorShape2D.ShapeType.PATH:
+						# [RESIZE PRIMITIVE SHAPE]
 						_update_rect_dimensions(current_selection, mouse_pos)
+					elif _is_ctrl_or_cmd_pressed():
+						# [DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
+						_hover_point_idx = -1
+						if pt_idx == 0:
+							_hover_cp_in_idx = 0
+							_update_curve_cp_in_position(current_selection, mouse_pos, pt_idx, true)
+						else:
+							_hover_cp_out_idx = pt_idx
+							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, true)
+						# [/ DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 					elif Input.is_key_pressed(KEY_ALT):
+						# [DRAG OUT FRESH CURVE HANDLES]
 						_hover_point_idx = -1
 						if pt_idx == 0:
 							_hover_cp_out_idx = 0
@@ -3369,18 +3384,20 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						else:
 							_hover_cp_in_idx = pt_idx
 							_update_curve_cp_in_position(current_selection, mouse_pos, pt_idx, true)
+						# [/DRAG OUT FRESH CURVE HANDLES]
 					else:
+						# [MOVE POINT]
 						_update_curve_point_position(current_selection, mouse_pos, pt_idx)
 				elif _hover_cp_in_idx > -1:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "rx", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, Input.is_key_pressed(KEY_ALT))
+						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed())
 				elif _hover_cp_out_idx > -1:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "ry", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, Input.is_key_pressed(KEY_ALT))
+						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed())
 				elif _hover_gradient_from:
 					_update_gradient_from_position(current_selection, mouse_pos)
 				elif _hover_gradient_to:
