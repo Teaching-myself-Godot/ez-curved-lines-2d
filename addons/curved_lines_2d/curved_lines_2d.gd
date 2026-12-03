@@ -3343,7 +3343,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				current_selection)
 		_select_hinted_svs = []
 
-		if _is_svs_valid(current_selection) and not _handle_has_hover(current_selection) and _hover_closest_point_on_curve:
+		if (_is_svs_valid(current_selection)
+				and not _handle_has_hover(current_selection)
+				and _hover_closest_point_on_curve
+				and not _is_ctrl_or_cmd_pressed()):
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 				_drag_curve_segment(current_selection, mouse_pos)
 				return true
