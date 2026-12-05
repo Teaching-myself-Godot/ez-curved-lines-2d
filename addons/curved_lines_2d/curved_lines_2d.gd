@@ -1968,29 +1968,31 @@ func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mou
 	if idx == 0 and current_selection.is_curve_closed():
 		idx = current_selection.curve.point_count - 1
 
-	var cp_in_is_cp_out_of_loop_start := (mirrored and
-			not(idx == current_selection.curve.point_count - 1
-					and not current_selection.is_curve_closed())
-	)
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_CP):
 		_commit_undo_redo_transaction()
 	if not in_undo_redo_transaction:
 		_start_undo_redo_transaction("Move control point in %d on %s" % [idx, current_selection], UndoRedoActionType.DRAGGING_CP)
 		undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_in', idx, current_selection.curve.get_point_in(idx)])
-		if cp_in_is_cp_out_of_loop_start:
-			var idx_1 = 0 if idx == current_selection.curve.point_count - 1 else idx
-			undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_out', idx_1, current_selection.curve.get_point_out(idx_1)])
-
+		if mirrored:
+			if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
+				var idx_1 = 0 if idx == current_selection.curve.point_count - 1 else idx
+				undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_out', idx_1, current_selection.curve.get_point_out(idx_1)])
+			else:
+				undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_out', idx, current_selection.curve.get_point_out(idx)])
 	current_selection.set_global_curve_cp_in_position(mouse_pos, idx,
 			_is_snapped_to_pixel(), _get_snap_resolution())
 	undo_redo_transaction[UndoRedoEntry.DOS] = [[
 			current_selection, 'set_global_curve_cp_in_position', mouse_pos, idx,
 			_is_snapped_to_pixel(), _get_snap_resolution()
 	]]
-	if cp_in_is_cp_out_of_loop_start:
-		var idx_1 = 0 if idx == current_selection.curve.point_count - 1 else idx
-		current_selection.curve.set_point_out(idx_1, -current_selection.curve.get_point_in(idx))
-		undo_redo_transaction[UndoRedoEntry.DOS].append([current_selection.curve, 'set_point_out', idx_1, -current_selection.curve.get_point_in(idx)])
+	if mirrored:
+		if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
+			var idx_1 = 0 if idx == current_selection.curve.point_count - 1 else idx
+			current_selection.curve.set_point_out(idx_1, -current_selection.curve.get_point_in(idx))
+			undo_redo_transaction[UndoRedoEntry.DOS].append([current_selection.curve, 'set_point_out', idx_1, -current_selection.curve.get_point_in(idx)])
+		else:
+			current_selection.curve.set_point_out(idx, -current_selection.curve.get_point_in(idx))
+			undo_redo_transaction[UndoRedoEntry.DOS].append([current_selection.curve, 'set_point_out', idx, -current_selection.curve.get_point_in(idx)])
 
 
 func _update_gradient_from_position(svs : ScalableVectorShape2D, mouse_pos : Vector2) -> void:
@@ -2098,17 +2100,18 @@ func _update_curve_cp_out_position(current_selection : ScalableVectorShape2D, mo
 	if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
 		idx = 0
 
-	var cp_out_is_cp_in_of_loop_end := (mirrored
-			and not(idx == 0 and not current_selection.is_curve_closed()))
 
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_CP):
 		_commit_undo_redo_transaction()
 	if not in_undo_redo_transaction:
 		_start_undo_redo_transaction("Move control point out %d on %s" % [idx, current_selection], UndoRedoActionType.DRAGGING_CP)
 		undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_out', idx, current_selection.curve.get_point_out(idx)])
-		if cp_out_is_cp_in_of_loop_end:
-			var idx_1 = current_selection.curve.point_count - 1 if idx == 0 else idx
-			undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_in', idx_1, current_selection.curve.get_point_in(idx_1)])
+		if mirrored:
+			if current_selection.is_curve_closed() and idx == 0:
+				var idx_1 = current_selection.curve.point_count - 1 if idx == 0 else idx
+				undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_in', idx_1, current_selection.curve.get_point_in(idx_1)])
+			else:
+				undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_in', idx, current_selection.curve.get_point_in(idx)])
 
 	current_selection.set_global_curve_cp_out_position(mouse_pos, idx,
 			_is_snapped_to_pixel(), _get_snap_resolution())
@@ -2116,10 +2119,14 @@ func _update_curve_cp_out_position(current_selection : ScalableVectorShape2D, mo
 			current_selection, 'set_global_curve_cp_out_position', mouse_pos, idx,
 			_is_snapped_to_pixel(), _get_snap_resolution()
 	]]
-	if cp_out_is_cp_in_of_loop_end:
-		var idx_1 = current_selection.curve.point_count - 1 if idx == 0 else idx
-		current_selection.curve.set_point_in(idx_1, -current_selection.curve.get_point_out(idx))
-		undo_redo_transaction[UndoRedoEntry.DOS].append([current_selection.curve, 'set_point_in', idx_1, -current_selection.curve.get_point_out(idx)])
+	if mirrored:
+		if current_selection.is_curve_closed() and idx == 0:
+			var idx_1 = current_selection.curve.point_count - 1 if idx == 0 else idx
+			current_selection.curve.set_point_in(idx_1, -current_selection.curve.get_point_out(idx))
+			undo_redo_transaction[UndoRedoEntry.DOS].append([current_selection.curve, 'set_point_in', idx_1, -current_selection.curve.get_point_out(idx)])
+		else:
+			current_selection.curve.set_point_in(idx, -current_selection.curve.get_point_out(idx))
+			undo_redo_transaction[UndoRedoEntry.DOS].append([current_selection.curve, 'set_point_in', idx, -current_selection.curve.get_point_out(idx)])
 
 
 func _set_shape_origin(current_selection : ScalableVectorShape2D, mouse_pos : Vector2) -> void:
@@ -2195,7 +2202,7 @@ func _remove_point_from_curve(current_selection : ScalableVectorShape2D, idx : i
 
 
 func _remove_cp_in_from_curve(current_selection : ScalableVectorShape2D, idx : int) -> void:
-	if idx == 0:
+	if idx == 0 and current_selection.is_curve_closed():
 		idx = current_selection.curve.point_count - 1
 	undo_redo.create_action("Remove control point in %d from %s " % [idx, str(current_selection)])
 	undo_redo.add_do_method(current_selection.curve, 'set_point_in', idx, Vector2.ZERO)
@@ -2204,7 +2211,7 @@ func _remove_cp_in_from_curve(current_selection : ScalableVectorShape2D, idx : i
 
 
 func _remove_cp_out_from_curve(current_selection : ScalableVectorShape2D, idx : int) -> void:
-	if idx == current_selection.curve.point_count - 1:
+	if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
 		idx = 0
 	undo_redo.create_action("Remove control point out %d from %s " % [idx, str(current_selection)])
 	undo_redo.add_do_method(current_selection.curve, 'set_point_out', idx, Vector2.ZERO)
@@ -3405,12 +3412,22 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "rx", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed())
+						var should_mirror = (
+							(Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed()) # mirror either in default situation or when a new point has just been created
+							and not
+							(Input.is_key_pressed(KEY_ALT) and _is_ctrl_or_cmd_pressed()) # but do not mirror when new point has just been created and alt-key is added
+						)
+						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, should_mirror)
 				elif _hover_cp_out_idx > -1:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "ry", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed())
+						var should_mirror = (
+							(Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed()) # mirror either in default situation or when a new point has just been created
+							and not
+							(Input.is_key_pressed(KEY_ALT) and _is_ctrl_or_cmd_pressed()) # but do not mirror when new point has just been created and alt-key is added
+						)
+						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, should_mirror)
 				elif _hover_gradient_from:
 					_update_gradient_from_position(current_selection, mouse_pos)
 				elif _hover_gradient_to:
