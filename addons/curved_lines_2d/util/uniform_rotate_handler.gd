@@ -91,7 +91,7 @@ static func handle_input(event : InputEvent, svs : ScalableVectorShape2D, mouse_
 
 static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 		draw_hint : Callable, lmb_down : bool, ctrl_pressed : bool,
-		vp_transform : Callable, svp_transform : Transform2D) -> void:
+		vp_transform : Callable, svp_transform : Transform2D, rotation_target : Vector2) -> void:
 	if UniformTransformUtil.temp_pivot_is_hovered:
 		draw_hint.call(viewport_control, "- Drag to move temporary pivot")
 		return
@@ -121,7 +121,6 @@ static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 				svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
 		):
 			rotation_origin = svs.global_position if ScalableVectorShape2D.ShapeType.PATH else svs.to_global(svs.offset)
-		var rotation_target := EditorInterface.get_editor_viewport_2d().get_mouse_position()
 		if ctrl_pressed:
 			var ang := snapped(rotation_origin.angle_to_point(rotation_target), deg_to_rad(5.0))
 			var dst := rotation_origin.distance_to(rotation_target)

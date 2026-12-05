@@ -126,6 +126,8 @@ var undo_redo_transaction : Dictionary = {
 var set_global_position_popup_panel : PopupPanel
 var arc_settings_popup_panel : PopupPanel
 
+var _mouse_or_pen_position := Vector2.ZERO
+
 var _vp_horizontal_scrollbar_locked_value := 0.0
 var _locking_vp_horizontal_scrollbar := false
 var _vp_vertical_scrollbar_locked_value := 0.0
@@ -948,7 +950,7 @@ func _draw_hint(viewport_control : Control, txt : String, force_draw := false) -
 		return
 	if not _are_hints_enabled() and not force_draw:
 		return
-	var txt_pos := (_vp_transform(EditorInterface.get_editor_viewport_2d().get_mouse_position())
+	var txt_pos := (_vp_transform(_mouse_or_pen_position)
 		+ Vector2(15, 8))
 	var lines := txt.split("\n")
 	for i in range(lines.size()):
@@ -1242,7 +1244,7 @@ func _draw_crosshair(viewport_control : Control, p : Vector2, orbit := 2.0, oute
 
 
 func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2D) -> void:
-	var mouse_pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+	var mouse_pos := _mouse_or_pen_position
 	if _is_snapped_to_pixel():
 		mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 	var p := _vp_transform(mouse_pos)
@@ -1413,7 +1415,7 @@ func _handle_knife_draw(viewport_control : Control) -> void:
 	var mul := _get_svp_transform(current_selection)
 	var svs := current_selection as ScalableVectorShape2D
 	if is_instance_valid(current_selection) and Input.is_key_pressed(KEY_SHIFT) and _drawing_pencil_line:
-		var pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+		var pos := _mouse_or_pen_position
 		if _is_snapped_to_pixel():
 			pos = pos.snapped(_get_snap_resolution())
 
@@ -1470,7 +1472,7 @@ func _handle_pencil_draw(viewport_control : Control) -> void:
 	var mul := _get_svp_transform(current_selection)
 
 	if is_instance_valid(current_selection) and Input.is_key_pressed(KEY_SHIFT) and _drawing_pencil_line:
-		var pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+		var pos := _mouse_or_pen_position
 		if _is_snapped_to_pixel():
 			pos = pos.snapped(_get_snap_resolution())
 
@@ -1590,7 +1592,7 @@ func _handle_brush_draw(viewport_control : Control) -> void:
 			_draw_brush_stroke(viewport_control, pts)
 		_draw_hint(viewport_control, "- Release left mouse button finish drawing" + cmd_key_hints)
 	else:
-		var mouse_pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+		var mouse_pos := _mouse_or_pen_position
 		if _is_snapped_to_pixel():
 			mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 		var pts := Array(Geometry2DUtil.get_polygon_at_granularity(_current_brush_shape,
@@ -1652,7 +1654,7 @@ func _editor_has_cursor() -> bool:
 	return (EditorInterface.get_editor_viewport_2d()
 			.get_visible_rect()
 			.has_point(_vp_transform(
-				EditorInterface.get_editor_viewport_2d().get_mouse_position())))
+				_mouse_or_pen_position)))
 
 
 func _handle_create_ellipse_preview(viewport_control : Control) -> void:
@@ -1674,7 +1676,7 @@ func _handle_create_rect_preview(viewport_control : Control) -> void:
 
 
 func _draw_set_pivot_hints(viewport_control : Control, svs : ScalableVectorShape2D) -> void:
-	var mouse_pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+	var mouse_pos := _mouse_or_pen_position
 	if _is_snapped_to_pixel():
 		mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 	_draw_outline_for_uniform_transforms(viewport_control, svs)
@@ -1713,7 +1715,7 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed:
 		var mouse_pos := _svp_mouse_pos(
-			EditorInterface.get_editor_viewport_2d().get_mouse_position(), current_selection
+			_mouse_or_pen_position, current_selection
 		)
 		if _svs_edit_mode == SVSEditMode.TRANSLATE:
 			return _draw_canvas_for_uniform_translate(viewport_control, current_selection)
@@ -1722,13 +1724,13 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 			return UniformResizeHandler.draw(viewport_control, current_selection,
 					_draw_hint, _lmb_is_down_inside_viewport,
 					_is_ctrl_or_cmd_pressed(),
-					_vp_transform, _get_svp_transform(current_selection))
+					_vp_transform, _get_svp_transform(current_selection), _mouse_or_pen_position)
 		elif _svs_edit_mode == SVSEditMode.ROTATE:
 			_draw_outline_for_uniform_transforms(viewport_control, current_selection)
 			return UniformRotateHandler.draw(viewport_control, current_selection,
 					_draw_hint, _lmb_is_down_inside_viewport,
 					_is_ctrl_or_cmd_pressed(),
-					_vp_transform, _get_svp_transform(current_selection))
+					_vp_transform, _get_svp_transform(current_selection), _mouse_or_pen_position)
 		elif _svs_edit_mode == SVSEditMode.SET_PIVOT:
 			return _draw_set_pivot_hints(viewport_control, current_selection)
 		elif _svs_edit_mode == SVSEditMode.WIDTH_CURVE_TOOL:
@@ -1786,7 +1788,7 @@ func _draw_preview(viewport_control : Control) -> void:
 		var mouse_pos := (
 			_drag_start
 				if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else
-			EditorInterface.get_editor_viewport_2d().get_mouse_position()
+			_mouse_or_pen_position
 		)
 		if _editor_has_cursor():
 			if _is_snapped_to_pixel():
@@ -2491,7 +2493,7 @@ func _get_vp_v_scroll_bar() -> VScrollBar:
 
 
 func _handle_input_for_uniform_translate(event : InputEvent, svs : ScalableVectorShape2D) -> bool:
-	var mouse_pos := _svp_mouse_pos(EditorInterface.get_editor_viewport_2d().get_mouse_position(), svs)
+	var mouse_pos := _svp_mouse_pos(_mouse_or_pen_position, svs)
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		if (event as InputEventMouseButton).pressed:
 			_drag_start = mouse_pos
@@ -2538,7 +2540,7 @@ func _flip_svs_vertical():
 func _handle_draw_merge_box_input(event) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		if event.is_pressed():
-			_merge_box_rect.position = _vp_transform(EditorInterface.get_editor_viewport_2d().get_mouse_position())
+			_merge_box_rect.position = _vp_transform(_mouse_or_pen_position)
 		else:
 			_create_svs_vertex_merge_2d()
 			svs_edit_buttons.set_default_mode()
@@ -2546,7 +2548,7 @@ func _handle_draw_merge_box_input(event) -> bool:
 			return true
 	if event is InputEventMouseMotion:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			_merge_box_rect.size = _vp_transform(EditorInterface.get_editor_viewport_2d().get_mouse_position()) - _merge_box_rect.position
+			_merge_box_rect.size = _vp_transform(_mouse_or_pen_position) - _merge_box_rect.position
 		update_overlays()
 	return true
 
@@ -2563,7 +2565,7 @@ func _polyline_to_curve(pts : PackedVector2Array) -> Curve2D:
 
 
 func _create_freehand_shape(name : String) -> ScalableVectorShape2D:
-	var pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+	var pos := _mouse_or_pen_position
 	if _is_snapped_to_pixel():
 		pos = pos.snapped(_get_snap_resolution())
 
@@ -2577,7 +2579,7 @@ func _create_freehand_shape(name : String) -> ScalableVectorShape2D:
 func _start_pencil_draw():
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	var pos := _svp_mouse_pos(
-			EditorInterface.get_editor_viewport_2d().get_mouse_position(),
+			_mouse_or_pen_position,
 			current_selection if current_selection else EditorInterface.get_edited_scene_root()
 	)
 	if _is_snapped_to_pixel():
@@ -2642,7 +2644,7 @@ func _apply_valid_knife_cuts(svs : ScalableVectorShape2D, cursor_pos : Vector2) 
 
 func _add_point_to_pencil_line() -> void:
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
-	var pos := _svp_mouse_pos(EditorInterface.get_editor_viewport_2d().get_mouse_position(), current_selection)
+	var pos := _svp_mouse_pos(_mouse_or_pen_position, current_selection)
 	if _is_snapped_to_pixel():
 		pos = pos.snapped(_get_snap_resolution())
 	if not _pencil_stroke.is_empty() and _pencil_stroke[-1].distance_to(pos) > _get_freehand_draw_granularity():
@@ -2776,7 +2778,7 @@ func _extract_svs_from_selected_node() -> void:
 func _handle_brush_draw_input(event : InputEvent) -> bool:
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	var pos := _svp_mouse_pos(
-			EditorInterface.get_editor_viewport_2d().get_mouse_position(),
+			_mouse_or_pen_position,
 			current_selection if current_selection else EditorInterface.get_edited_scene_root()
 	)
 	if _is_snapped_to_pixel():
@@ -2943,7 +2945,7 @@ func _handle_bone_paint_input(event : InputEvent) -> bool:
 			undo_redo_transaction[UndoRedoEntry.UNDO_PROPS] = [[svs, 'deformation_map', svs.deformation_map.duplicate(true)]]
 
 		var mp := _vp_transform(
-				_svp_mouse_pos(EditorInterface.get_editor_viewport_2d().get_mouse_position(), svs)
+				_svp_mouse_pos(_mouse_or_pen_position, svs)
 		)
 		var curve := svs.get_deformed_curve()
 		for p_idx in svs.curve.point_count:
@@ -3009,7 +3011,7 @@ func _handle_create_primitive_input(event) -> bool:
 
 	if event is InputEventMouseMotion:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			var mouse_pos := EditorInterface.get_editor_viewport_2d().get_mouse_position()
+			var mouse_pos := _mouse_or_pen_position
 			if _is_snapped_to_pixel():
 				mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 
@@ -3070,7 +3072,7 @@ func _handle_create_primitive_input(event) -> bool:
 
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_drag_start = EditorInterface.get_editor_viewport_2d().get_mouse_position()
+			_drag_start = _mouse_or_pen_position
 			if _is_snapped_to_pixel():
 				_drag_start = _drag_start.snapped(_get_snap_resolution())
 		else:
@@ -3108,6 +3110,9 @@ func _handle_create_primitive_input(event) -> bool:
 
 
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
+	if event is InputEventMouseMotion:
+		_mouse_or_pen_position = EditorInterface.get_editor_viewport_2d().get_final_transform().affine_inverse() * event.position
+
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if (event is InputEventKey and (event as InputEventKey).keycode == KEY_Q):
 		scalable_vector_shapes_2d_dock.create_tab._unhandled_input(event)
@@ -3171,7 +3176,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 
 	if _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed:
 		var mouse_pos := _svp_mouse_pos(
-			EditorInterface.get_editor_viewport_2d().get_mouse_position(), current_selection
+			_mouse_or_pen_position, current_selection
 		)
 		if _svs_edit_mode == SVSEditMode.TRANSLATE:
 			return _handle_input_for_uniform_translate(event, current_selection)
@@ -3219,7 +3224,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			return true
 		if MultiSelectHandler.move_points(event, current_selection, _hover_point_idx,
 				_svp_mouse_pos(
-					EditorInterface.get_editor_viewport_2d().get_mouse_position(), current_selection
+					_mouse_or_pen_position, current_selection
 				), _is_snapped_to_pixel(), _get_snap_resolution(),
 		):
 			update_overlays()
@@ -3245,7 +3250,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				_dragging_selection = false
 				return false
 		var mouse_pos := _svp_mouse_pos(
-				EditorInterface.get_editor_viewport_2d().get_mouse_position(),
+				_mouse_or_pen_position,
 				current_selection)
 		if (_is_change_pivot_button_active() or _svs_edit_mode == SVSEditMode.SET_PIVOT) and event.is_pressed():
 			if _is_svs_valid(current_selection):
@@ -3348,7 +3353,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			_dragging_selection = true
 
 		var mouse_pos := _svp_mouse_pos(
-				EditorInterface.get_editor_viewport_2d().get_mouse_position(),
+				_mouse_or_pen_position,
 				current_selection)
 		_select_hinted_svs = []
 
