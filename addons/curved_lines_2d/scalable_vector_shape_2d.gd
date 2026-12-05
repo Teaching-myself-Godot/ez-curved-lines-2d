@@ -1399,7 +1399,7 @@ func set_global_curve_point_position(global_pos : Vector2, point_idx : int, snap
 	if curve.point_count > point_idx:
 		if snapped:
 			global_pos = snapped(global_pos, Vector2.ONE * snap)
-		elif point_idx == 0 and (global_pos * vp_zoom).distance_to(to_global(curve.get_point_position(curve.point_count - 1)) * vp_zoom) < 8.0:
+		if point_idx == 0 and (global_pos * vp_zoom).distance_to(to_global(curve.get_point_position(curve.point_count - 1)) * vp_zoom) < 8.0:
 			global_pos = to_global(curve.get_point_position(curve.point_count - 1))
 		elif point_idx == curve.point_count - 1 and (global_pos * vp_zoom).distance_to(to_global(curve.get_point_position(0)) * vp_zoom) < 8.0:
 			global_pos = to_global(curve.get_point_position(0))
