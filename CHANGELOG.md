@@ -1,14 +1,20 @@
 # Changelog
 
-## 3.11.0
+## 3.11.1
 
 ### Added
 
-- Edit Tool: select the end point to add new points from by using ctrl + click on this point
+- Edit Tool: select the end point to add new points from by using shift + click on this point
 - A hint line is now shown when holding control to add points
+- Edit Tool: Select all points using Shift+A
 
 ### Changed
 
+- ⚠️ Shift + Click to add/remove a point to/from multiple selection in stead of Ctrl + Shift + Click
+- ⚠️ Alt + Drag out from a point to create curve handles in stead of Shift + Drag
+- ⚠️ Alt + Drag to move curve handles mirrored in stead of Shift + Drag
+- ⚠️ Alt + Right Click to set global position of point & handle in stead of Alt + Left Click
+- ⚠️ Alt + Right Click on the edge of a shape subdivides its curve in stead of Double Click
 - Bugfix: Deformation map stays in tact when adding points
 
 ## 3.10.2
