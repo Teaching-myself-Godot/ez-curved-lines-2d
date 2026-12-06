@@ -649,6 +649,7 @@ func _scene_can_export_animations() -> bool:
 
 
 func _on_selection_changed():
+	_adding_points_at_end = true
 	MultiSelectHandler.clear_selection()
 	UniformRotateHandler.clear_settings(true)
 	UniformResizeHandler.clear_settings(true)
@@ -1309,8 +1310,12 @@ func _draw_closest_point_on_curve(viewport_control : Control, svs : ScalableVect
 						hint += "\n- Left Click to add point halfway the line (Alt held)"
 						hint += "\n- Right Click to subdivide entire curve (Alt held)"
 					else:
-						hint = "- Double click to add point on the line"
-						hint += "\n- Alt + Left Click to add point halfway the line"
+						hint = (
+							"- Double click to add point on the line\n"
+								if md_p.before_segment < svs.curve.point_count else
+							"\n"
+						)
+						hint += "- Alt + Left Click to add point halfway the line"
 						hint += "\n- Alt + Right Click to subdivide entire curve"
 						if md_p.before_segment < svs.curve.point_count:
 							hint += "\n- Drag to change curve"
@@ -2325,9 +2330,7 @@ func _add_point_on_curve_segment(svs : ScalableVectorShape2D, subdivide := false
 			md_closest_point.before_segment,
 			false
 	)
-	if md_closest_point.before_segment >= svs.curve.point_count:
-		_add_point_to_curve(svs, placement_point)
-	else:
+	if md_closest_point.before_segment < svs.curve.point_count:
 		if (
 			svs.curve.get_point_out(md_closest_point.before_segment - 1).length() > 0.0 or
 			svs.curve.get_point_in(md_closest_point.before_segment).length() > 0.0
@@ -2394,7 +2397,7 @@ func _toggle_loop_if_applies(svs : ScalableVectorShape2D, idx : int) -> void:
 		return
 
 	if idx == 0 or idx == svs.curve.point_count - 1:
-		_add_point_to_curve(svs, svs.curve.get_point_position(0))
+		_add_point_to_curve(svs, svs.curve.get_point_position(0), svs.curve.get_point_in(0))
 		if is_instance_valid(svs.line):
 			WidthCurveTool.match_start_end_point(svs, svs.line.width_curve)
 
@@ -3388,9 +3391,9 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					elif _is_ctrl_or_cmd_pressed():
 						# [DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 						_hover_point_idx = -1
-						if pt_idx == 0:
+						if pt_idx == 0 and current_selection.curve.point_count > 1:
 							_hover_cp_in_idx = 0
-							_update_curve_cp_in_position(current_selection, mouse_pos, pt_idx, true)
+							_update_curve_cp_in_position(current_selection, mouse_pos, 0, true)
 						else:
 							_hover_cp_out_idx = pt_idx
 							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, true)
@@ -3398,12 +3401,8 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					elif Input.is_key_pressed(KEY_ALT):
 						# [DRAG OUT FRESH CURVE HANDLES]
 						_hover_point_idx = -1
-						if pt_idx == 0:
-							_hover_cp_out_idx = 0
-							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, true)
-						else:
-							_hover_cp_in_idx = pt_idx
-							_update_curve_cp_in_position(current_selection, mouse_pos, pt_idx, true)
+						_hover_cp_out_idx = pt_idx
+						_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, true)
 						# [/DRAG OUT FRESH CURVE HANDLES]
 					else:
 						# [MOVE POINT]
