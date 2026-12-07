@@ -12,6 +12,7 @@
 - Allow curve handles to be edited for start- and endpoint as well
 - Drag start- and endpoint over each other to close a curve
 - Add basic drag support for pen devices
+- Create empty shape with one point using Ctrl + Click when a non-ScalableVectorShape2D node is selected
 
 ### Changed
 

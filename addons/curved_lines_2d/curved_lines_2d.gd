@@ -1250,10 +1250,12 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 		mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 	var p := _vp_transform(mouse_pos)
 
-	if _is_ctrl_or_cmd_pressed() and _hover_point_idx < 0 and svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed():
-		_draw_add_point_hint_line(viewport_control, svs, p)
-		_draw_crosshair(viewport_control, p)
-		_draw_hint(viewport_control, "- Click to add point here (Ctrl held)")
+	if (_is_ctrl_or_cmd_pressed() and _hover_point_idx < 0 and
+			svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed()):
+		if _hover_cp_in_idx < 0 and _hover_cp_out_idx < 0:
+			_draw_add_point_hint_line(viewport_control, svs, p)
+			_draw_crosshair(viewport_control, p)
+			_draw_hint(viewport_control, "- Click to add point here (Ctrl held)")
 	elif Input.is_key_pressed(KEY_SHIFT):
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			viewport_control.draw_rect(MultiSelectHandler.selection_area,
@@ -1744,6 +1746,8 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					_draw_hint, _lmb_is_down_inside_viewport, _vp_transform,
 					_get_svp_transform(current_selection), mouse_pos,
 					_is_snapped_to_pixel(), _get_snap_resolution())
+	elif not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed and _svs_edit_mode == SVSEditMode.NONE:
+		_draw_hint(viewport_control, "- Press Ctrl + Click to create an Empty Path")
 
 	var all_valid_svs_nodes := _find_scalable_vector_shape_2d_nodes().filter(_is_svs_valid)
 	for result : ScalableVectorShape2D in all_valid_svs_nodes:
@@ -3171,6 +3175,15 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		return _handle_create_primitive_input(event)
 	elif _svs_edit_mode == SVSEditMode.COLOR_TOOL:
 		return false
+	elif _svs_edit_mode == SVSEditMode.NONE and not _is_svs_valid(current_selection) and event is InputEventMouseButton:
+		if (event as InputEventMouseButton).is_command_or_control_pressed() and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			var svs := ScalableVectorShape2D.new()
+			svs.curve = Curve2D.new()
+			svs.curve.add_point(Vector2.ZERO)
+			_hover_point_idx = 0
+			_create_shape(svs, EditorInterface.get_edited_scene_root(), "Path", true)
+			svs.global_position = _mouse_or_pen_position
+			return true
 
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_lmb_is_down_inside_viewport = (event as InputEventMouseButton).pressed
