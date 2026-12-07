@@ -4,7 +4,7 @@ extends Object
 
 const MAX_ANGLE_INBOUND_TO_OUTBOUND := deg_to_rad(30.0)
 const MAX_CUMULATIVE_ANGLE_PER_SEGMENT := deg_to_rad(90.0)
-const MAX_JITTER_COMPENSATION := deg_to_rad(12.0)
+const MAX_JITTER_COMPENSATION := deg_to_rad(20.0)
 
 static func prepare_polyline_segments(pts : PackedVector2Array, snap := 10.0,
 		max_ang := MAX_ANGLE_INBOUND_TO_OUTBOUND,
@@ -158,7 +158,7 @@ static func fit_curve_segment_to_polyline_segment(segment : PackedVector2Array) 
 
 
 static func fit_curve_to_polyline(poly : PackedVector2Array, splits : Array[int],
-		minimum_points_per_segment_for_curve_fitting := 3) -> Curve2D:
+		minimum_points_per_segment_for_curve_fitting := 2) -> Curve2D:
 	var c := Curve2D.new()
 	c.add_point(poly[0])
 	for i in splits.size():
