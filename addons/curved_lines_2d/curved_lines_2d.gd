@@ -3119,6 +3119,14 @@ func _handle_create_primitive_input(event) -> bool:
 	return false
 
 
+func _is_alt_xor_ctrl_held() -> bool:
+	return (
+		(Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed())
+			and not
+		(Input.is_key_pressed(KEY_ALT) and _is_ctrl_or_cmd_pressed())
+	)
+
+
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		_mouse_or_pen_position = EditorInterface.get_editor_viewport_2d().get_final_transform().affine_inverse() * event.position
@@ -3393,10 +3401,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						_hover_point_idx = -1
 						if pt_idx == 0 and current_selection.curve.point_count > 1:
 							_hover_cp_in_idx = 0
-							_update_curve_cp_in_position(current_selection, mouse_pos, 0, true)
+							_update_curve_cp_in_position(current_selection, mouse_pos, 0, _is_alt_xor_ctrl_held())
 						else:
 							_hover_cp_out_idx = pt_idx
-							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, true)
+							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, _is_alt_xor_ctrl_held())
 						# [/ DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 					elif Input.is_key_pressed(KEY_ALT):
 						# [DRAG OUT FRESH CURVE HANDLES]
@@ -3411,22 +3419,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "rx", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						var should_mirror = (
-							(Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed()) # mirror either in default situation or when a new point has just been created
-							and not
-							(Input.is_key_pressed(KEY_ALT) and _is_ctrl_or_cmd_pressed()) # but do not mirror when new point has just been created and alt-key is added
-						)
-						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, should_mirror)
+						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, _is_alt_xor_ctrl_held())
 				elif _hover_cp_out_idx > -1:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "ry", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						var should_mirror = (
-							(Input.is_key_pressed(KEY_ALT) or _is_ctrl_or_cmd_pressed()) # mirror either in default situation or when a new point has just been created
-							and not
-							(Input.is_key_pressed(KEY_ALT) and _is_ctrl_or_cmd_pressed()) # but do not mirror when new point has just been created and alt-key is added
-						)
-						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, should_mirror)
+						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, _is_alt_xor_ctrl_held())
 				elif _hover_gradient_from:
 					_update_gradient_from_position(current_selection, mouse_pos)
 				elif _hover_gradient_to:
