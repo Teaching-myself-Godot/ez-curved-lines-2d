@@ -2177,8 +2177,6 @@ func _remove_point_from_curve(current_selection : ScalableVectorShape2D, idx : i
 	var backup := current_selection.curve.duplicate()
 	undo_redo.create_action("Remove point %d from %s" % [idx, str(current_selection)])
 	undo_redo.add_do_method(current_selection.curve, 'set_point_in', 0, Vector2.ZERO)
-	if orig_n > 2:
-		undo_redo.add_do_method(current_selection.curve, 'set_point_out', orig_n - 2, Vector2.ZERO)
 
 	var redo_arcs : Array[ScalableArc] = []
 	for a : ScalableArc in current_selection.arc_list.arcs:
