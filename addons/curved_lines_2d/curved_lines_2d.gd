@@ -3401,10 +3401,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						_hover_point_idx = -1
 						if pt_idx == 0 and current_selection.curve.point_count > 1:
 							_hover_cp_in_idx = 0
-							_update_curve_cp_in_position(current_selection, mouse_pos, 0, _is_alt_xor_ctrl_held())
+							_update_curve_cp_in_position(current_selection, mouse_pos, 0, not Input.is_key_pressed(KEY_ALT))
 						else:
 							_hover_cp_out_idx = pt_idx
-							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, _is_alt_xor_ctrl_held())
+							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, not Input.is_key_pressed(KEY_ALT))
 						# [/ DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 					elif Input.is_key_pressed(KEY_ALT):
 						# [DRAG OUT FRESH CURVE HANDLES]
