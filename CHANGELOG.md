@@ -6,7 +6,12 @@
 
 - Edit Tool: select the end point to add new points from by using shift + click on this point
 - A hint line is now shown when holding control to add points
-- Edit Tool: Select all points using Shift+A
+- Edit Tool: Select all points using Shift + A
+- Hold Ctrl + drag after adding a new point to adjust its curve handles
+- Hold Ctrl + Alt + drag after adding a new point to adjust only its outbound
+- Allow curve handles to be edited for start- and endpoint as well
+- Drag start- and endpoint over each other to close a curve
+- Add basic drag support for pen devices
 
 ### Changed
 
