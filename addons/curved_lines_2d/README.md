@@ -519,7 +519,7 @@ The select tool now also hosts [its own settings form](#the-select-tool-settings
 
 Using `Ctrl`[^5] + `Left Click` you can add a point anywhere in the 2D viewport, while your shape is selected.
 
-By using `Ctrl` + `Left Click` on either end-point of the line you can pick which side of the line you want to draw your new points from.
+By using `Shift` + `Left Click` on either end-point of the line you can pick which side of the line you want to draw your new points from.
 
 [^5]: Use `Cmd` in stead of `Ctrl` on a mac
 
@@ -534,10 +534,7 @@ By holding alt and left-clicking while hovering over a line segment you add a po
 
 ## Subdividing a shape
 
-Double click on a shape without hovering over an edge to subdivide all edges on the shape:
-
-![subdivide shape](./screenshots/subdivide.gif)
-
+Hold Alt and press Right Click on the edge of a shape subdivide all edges on the shape.
 
 
 ## Bending a curve
@@ -548,9 +545,9 @@ Holding the mouse over line segment you can start dragging it to turn it into a 
 
 ## Creating, mirroring and dragging control point handles
 
-When you have new node you can drag out curve manipulation control points while holding the `Shift` button. The 2 control points will be mirrored for a symmetrical / round effect.
+When you have new node you can drag out curve manipulation control points while holding the `Alt` button. The 2 control points will be mirrored for a symmetrical / round effect.
 
-Dragging control point handles while holding `Shift` will keep them mirrored / round:
+Dragging control point handles while holding `Alt` will keep them mirrored / round:
 
 ![mirrored handle manipulation](./screenshots/07-mirrored-handles.png)
 
@@ -576,7 +573,7 @@ You can delete points and control points by using right click.
 
 ## Setting the global position of a point / curve handle manually
 
-Using `Alt+Click` you can now open a form to set the global position of a point manually:
+Using `Alt + Right Click` you can now open a form to set the global position of a point manually:
 
 ![global position popup dialog](./screenshots/global_position_popup.png)
 

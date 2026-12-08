@@ -985,7 +985,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_O and not %CircleButton.disabled:
 			record_shortcut_hold_time(KEY_O)
 			%CircleButton.button_pressed = true
-		if event.keycode == KEY_A and not %SetPivotButton.disabled:
+		if event.keycode == KEY_A and not %SetPivotButton.disabled and not Input.is_key_pressed(KEY_SHIFT):
 			record_shortcut_hold_time(KEY_A)
 			%SetPivotButton.button_pressed = true
 		if event.keycode == KEY_R and event.shift_pressed and not %RectangleButton.disabled:

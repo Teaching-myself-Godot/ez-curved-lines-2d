@@ -4,17 +4,20 @@ extends Object
 
 const MAX_ANGLE_INBOUND_TO_OUTBOUND := deg_to_rad(30.0)
 const MAX_CUMULATIVE_ANGLE_PER_SEGMENT := deg_to_rad(90.0)
+const MAX_JITTER_COMPENSATION := deg_to_rad(0.0)
 
 static func prepare_polyline_segments(pts : PackedVector2Array, snap := 10.0,
-		max_ang := MAX_ANGLE_INBOUND_TO_OUTBOUND, max_cum_ang := MAX_CUMULATIVE_ANGLE_PER_SEGMENT) -> Array[int]:
+		max_jitter_compensation := MAX_JITTER_COMPENSATION,
+		max_ang := MAX_ANGLE_INBOUND_TO_OUTBOUND,
+		max_cum_ang := MAX_CUMULATIVE_ANGLE_PER_SEGMENT) -> Array[int]:
 	if pts.size() < 4:
 		return [0]
 	var splits : Array[int] = [0]
 
 	var d_tot := 0.0
 	var p_cnt := 0
-	## any point p of which the angle between the inbound and outbound line p_a exceeds 30.0° will
-	## become the start of a new segment
+	# any point p of which the angle between the inbound and outbound line p_a exceeds 30.0° will
+	# become the start of a new segment
 	for i in range(1, pts.size()):
 		var prev_p := pts[i - 1]
 		var p := pts[i]
@@ -41,6 +44,7 @@ static func prepare_polyline_segments(pts : PackedVector2Array, snap := 10.0,
 		splits.append(pts.size()-1)
 
 	# any p of which the p_a bends in the opposite direction of the p_a' that came before it
+	# by more than max_jitter_compensation (default = 12 degrees)
 	# or the difference in angle with the previous p_a(p[s_idx]) exceeds 45° will also become
 	# the start of a new s_idx
 	var cumulative_angle := 0.0
@@ -55,8 +59,8 @@ static func prepare_polyline_segments(pts : PackedVector2Array, snap := 10.0,
 		cumulative_distance += prev_p.distance_to(next_p)
 		if (i not in splits and (absf(cumulative_angle) > max_cum_ang
 					or is_equal_approx(absf(cumulative_angle), max_cum_ang)
-					or (last_angle > 0.0 and cur_angle < 0.0)
-					or (last_angle < 0.0 and cur_angle > 0.0)
+					or (last_angle > 0.0 and cur_angle < 0.0 and absf(last_angle - cur_angle) > max_jitter_compensation)
+					or (last_angle < 0.0 and cur_angle > 0.0 and absf(last_angle - cur_angle) > max_jitter_compensation)
 			and prev_p.distance_to(p) > snap * 4.0
 		)):
 			splits.append(i)
@@ -154,7 +158,7 @@ static func fit_curve_segment_to_polyline_segment(segment : PackedVector2Array) 
 
 
 static func fit_curve_to_polyline(poly : PackedVector2Array, splits : Array[int],
-		minimum_points_per_segment_for_curve_fitting := 3) -> Curve2D:
+		minimum_points_per_segment_for_curve_fitting := 2) -> Curve2D:
 	var c := Curve2D.new()
 	c.add_point(poly[0])
 	for i in splits.size():

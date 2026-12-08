@@ -7,26 +7,24 @@ static var selection_area := Rect2(Vector2.ZERO, Vector2.ZERO)
 static var _stored_positions : Dictionary[int, Vector2] = {}
 static var _stashed_selected_points : Array = []
 
-static func _is_ctrl_shift_held_on_point_handle(event : InputEvent,
+static func _is_shift_held_on_point_handle(event : InputEvent,
 			handle_has_hover : bool, hover_point_idx : int) -> bool:
 	if hover_point_idx < 0:
 		return false
 	else:
 		return (
 			event is InputEventMouseButton and
-			(event as InputEventMouseButton).shift_pressed and
-			(event as InputEventMouseButton).is_command_or_control_pressed()
+			(event as InputEventMouseButton).shift_pressed
 		) or (
 			event is InputEventMouseMotion and
-			(event as InputEventMouseMotion).shift_pressed and
-			(event as InputEventMouseMotion).is_command_or_control_pressed()
+			(event as InputEventMouseMotion).shift_pressed
 		)
 
 
-static func _is_ctrl_shift_click_on_point_handle(event : InputEvent,
+static func _is_shift_click_on_point_handle(event : InputEvent,
 			handle_has_hover : bool, hover_point_idx : int):
 	return (
-		_is_ctrl_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
+		_is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
 			and
 		(event is InputEventMouseButton) and
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and
@@ -90,7 +88,8 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 		Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	):
 		var pos_before := svs.curve.get_point_position(hover_point_idx)
-		svs.set_global_curve_point_position(mouse_pos, hover_point_idx, is_snapped_to_pixed, snap_resolution)
+		svs.set_global_curve_point_position(mouse_pos, hover_point_idx, is_snapped_to_pixed, snap_resolution,
+				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale())
 		var pos_after := svs.curve.get_point_position(hover_point_idx)
 		var delta := pos_after - pos_before
 		for i in selection(svs):
@@ -140,14 +139,12 @@ static func delete_points(event : InputEvent, svs : ScalableVectorShape2D) -> bo
 
 static func is_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			handle_has_hover : bool, hover_point_idx : int) -> bool:
-	if handle_has_hover:
-		return _is_ctrl_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
 	return _is_dragging(event, svs) or _is_drag_button_event(event, svs)
 
 
 static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
-			handle_has_hover : bool, hover_point_idx : int, area_check : Callable) -> void:
-	if _is_ctrl_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+			handle_has_hover : bool, hover_point_idx : int, area_check : Callable) -> int:
+	if _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
 		if svs not in selected_points:
 			selected_points[svs] = []
 		if hover_point_idx in selected_points[svs]:
@@ -156,12 +153,14 @@ static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 				selected_points[svs].erase(0)
 			elif svs.is_curve_closed() and hover_point_idx == 0:
 				selected_points[svs].erase(svs.curve.point_count - 1)
+			return -1
 		else:
 			selected_points[svs].append(hover_point_idx)
 			if svs.is_curve_closed() and hover_point_idx == svs.curve.point_count - 1:
 				selected_points[svs].append(0)
 			elif svs.is_curve_closed() and hover_point_idx == 0:
 				selected_points[svs].append(svs.curve.point_count - 1)
+			return hover_point_idx
 
 	if _is_drag_start(event, svs):
 		_stashed_selected_points = selection(svs).duplicate()
@@ -175,6 +174,15 @@ static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			select_points_in_area(svs, area_check)
 	if _is_drag_end(event, svs):
 		clear_selection_area()
+	return -1
+
+
+static func select_all_points(svs : ScalableVectorShape2D) -> void:
+	if svs not in selected_points:
+		selected_points[svs] = []
+	for i in svs.curve.point_count:
+		if i not in selected_points[svs]:
+			selected_points[svs].append(i)
 
 
 static func select_points_in_area(svs : ScalableVectorShape2D, area_check : Callable) -> void:
@@ -207,7 +215,7 @@ static func clear_selection_if_rmb_clicked(event : InputEvent, n : Node) -> bool
 		n is ScalableVectorShape2D and n in selected_points and selected_points[n as ScalableVectorShape2D].size() > 0
 	):
 		clear_selection()
-		return true
+		return not (event as InputEventMouseButton).is_command_or_control_pressed()
 	return false
 
 
