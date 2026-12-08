@@ -31,10 +31,16 @@ func _ready() -> void:
 	node_skew_input.value_changed.connect(_on_shape_prop_changed.bind("skew", deg_to_rad))
 	node_skew_input.focus_exited.connect(_on_shape_prop_committed.bind("skew"))
 	node_skew_input.value_focus_exited.connect(_on_shape_prop_committed.bind("skew"))
+	%UseCtrlClickToCreateEmptyShapesCheckBox.button_pressed = CurvedLines2D._create_empty_path_with_ctrl_clidk()
 
 
 func _on_create_empty_shape_button_pressed() -> void:
 	create_empty_shape.emit()
+
+
+func _on_use_ctrl_click_to_create_empty_shapes_check_box_toggled(toggled_on: bool) -> void:
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_CREATE_EMPTY_PATH_WITH_CTRL_CLICK, toggled_on)
+	ProjectSettings.save()
 
 
 func sync_svs_settings(svs : ScalableVectorShape2D) -> void:
@@ -193,4 +199,5 @@ func _on_node_pos_input_commit_value() -> void:
 
 func _on_node_scale_input_commit_value() -> void:
 	_on_shape_prop_committed("scale")
+
 

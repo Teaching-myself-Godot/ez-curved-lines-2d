@@ -169,6 +169,11 @@ size_flags_horizontal = 0
 size_flags_vertical = 4
 text = "Create Empty Shape"
 
+[node name="UseCtrlClickToCreateEmptyShapesCheckBox" type="CheckBox" parent="CreateEmptyShapeContainer/VBoxContainer2" unique_id=632341059]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Use Ctrl + Click to create new empty shapes"
+
 [connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_commit_value"]
 [connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_value_changed"]
 [connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/SizeInput" to="." method="_on_size_input_commit_value"]
@@ -181,3 +186,4 @@ text = "Create Empty Shape"
 [connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodeScaleInput" to="." method="_on_node_scale_input_commit_value"]
 [connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodeScaleInput" to="." method="_on_node_scale_input_value_changed"]
 [connection signal="pressed" from="CreateEmptyShapeContainer/VBoxContainer2/CreateEmptyShapeButton" to="." method="_on_create_empty_shape_button_pressed"]
+[connection signal="toggled" from="CreateEmptyShapeContainer/VBoxContainer2/UseCtrlClickToCreateEmptyShapesCheckBox" to="." method="_on_use_ctrl_click_to_create_empty_shapes_check_box_toggled"]
