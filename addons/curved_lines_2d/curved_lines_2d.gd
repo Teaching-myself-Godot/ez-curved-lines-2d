@@ -14,6 +14,8 @@ const SETTING_NAME_FILL_COLOR := "addons/curved_lines_2d/fill_color"
 const SETTING_NAME_ADD_STROKE_ENABLED := "addons/curved_lines_2d/add_stroke_enabled"
 const SETTING_NAME_ADD_FILL_ENABLED := "addons/curved_lines_2d/add_fill_enabled"
 const SETTING_NAME_ADD_COLLISION_TYPE := "addons/curved_lines_2d/add_collision_type"
+const SETTING_NAME_CREATE_EMPTY_PATH_WITH_CTRL_CLICK := "addons/curved_lines_2d/create_empty_path_with_ctrl_click"
+
 
 const SETTING_NAME_ELLIPSE_RX := "addons/curved_lines_2d/ellipse_rx"
 const SETTING_NAME_ELLIPSE_RY := "addons/curved_lines_2d/ellipse_ry"
@@ -1746,8 +1748,11 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					_draw_hint, _lmb_is_down_inside_viewport, _vp_transform,
 					_get_svp_transform(current_selection), mouse_pos,
 					_is_snapped_to_pixel(), _get_snap_resolution())
-	elif not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed and _svs_edit_mode == SVSEditMode.NONE:
-		_draw_hint(viewport_control, "- Press Ctrl + Click to create an Empty Path")
+	elif (not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed and _svs_edit_mode == SVSEditMode.NONE) and _create_empty_path_with_ctrl_clidk():
+		if _is_ctrl_or_cmd_pressed():
+			_draw_hint(viewport_control, "- Click to create an Empty Path (Ctrl Held)")
+		else:
+			_draw_hint(viewport_control, "- Press Ctrl + Click to create an Empty Path")
 
 	var all_valid_svs_nodes := _find_scalable_vector_shape_2d_nodes().filter(_is_svs_valid)
 	for result : ScalableVectorShape2D in all_valid_svs_nodes:
@@ -3175,7 +3180,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		return _handle_create_primitive_input(event)
 	elif _svs_edit_mode == SVSEditMode.COLOR_TOOL:
 		return false
-	elif _svs_edit_mode == SVSEditMode.NONE and not _is_svs_valid(current_selection) and event is InputEventMouseButton:
+	elif (_svs_edit_mode == SVSEditMode.NONE and not _is_svs_valid(current_selection) and event is InputEventMouseButton) and _create_empty_path_with_ctrl_clidk():
 		if (event as InputEventMouseButton).is_command_or_control_pressed() and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			var svs := ScalableVectorShape2D.new()
 			svs.curve = Curve2D.new()
@@ -3652,6 +3657,12 @@ static func _add_collision_object_type() -> ScalableVectorShape2D.CollisionObjec
 	if ProjectSettings.has_setting(SETTING_NAME_ADD_COLLISION_TYPE):
 		return ProjectSettings.get_setting(SETTING_NAME_ADD_COLLISION_TYPE)
 	return ScalableVectorShape2D.CollisionObjectType.NONE
+
+
+static func _create_empty_path_with_ctrl_clidk() -> bool:
+	if ProjectSettings.has_setting(SETTING_NAME_CREATE_EMPTY_PATH_WITH_CTRL_CLICK):
+		return ProjectSettings.get_setting(SETTING_NAME_CREATE_EMPTY_PATH_WITH_CTRL_CLICK)
+	return false
 
 
 static func _get_default_paint_order() -> PaintOrder:
