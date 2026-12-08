@@ -44,6 +44,7 @@ const SETTING_NAME_ANTIALIASED_LINE_2D := "addons/curved_lines_2d/antialiased_li
 
 const SETTING_NAME_KEEP_DRAWING := "addons/curved_lines_2d/keep_drawing"
 const SETTING_NAME_FREEHAND_DRAW_GRANULARITY := "addons/curved_lines_2d/granularity"
+const SETTING_NAME_BRUSH_SHAPE_FIDELITY := "addons/curved_lines_2d/brush_shape_fidelity"
 const SETTING_NAME_APPLY_CURVE_FITTING := "addons/curved_lines_2d/apply_curve_fitting"
 const SETTING_NAME_CLOSE_PENCIL_PATH := "addons/curved_lines_2d/close_pencil_path"
 const SETTING_NAME_BRUSH_SHAPE := "addons/curved_lines_2d/brush_shape"
@@ -2741,7 +2742,7 @@ func _set_curve_from_brush_stroke(svs : ScalableVectorShape2D, pts : PackedVecto
 	svs.global_position = _brush_start_pos
 	var poly := PackedVector2Array(Array(pts).map(func(p): return svs.to_local(p)))
 	if _apply_curve_fitting():
-		var fitness_prep := BasicFit.prepare_polyline_segments(poly, 0.5 * (_get_brush_size_x() + _get_brush_size_y()))
+		var fitness_prep := BasicFit.prepare_polyline_segments(poly, 0.5 * (_get_brush_size_x() + _get_brush_size_y()), 0.0)
 		poly.append(poly[0])
 		svs.curve = BasicFit.fit_curve_to_polyline(poly, fitness_prep)
 	else:
@@ -2806,14 +2807,13 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		update_overlays()
 		if event.is_pressed():
-			if _pen_pressure > 0.0:
-				_update_brush(false)
 			_brush_start_pos = pos
 			_last_brush_pos = pos
 			var new_stroke := PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + pos))
-			_update_brush(false)
-			#_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-					#_get_guarded_brush_granularity())
+			if _pen_pressure > 0.0:
+				_update_brush(false)
+			_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
+					_get_guarded_brush_granularity())
 		else:
 			_pen_pressure = 0.0
 			_update_brush(false)
@@ -2877,7 +2877,7 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 
 	if event is InputEventMouseMotion:
 		update_overlays()
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and pos.distance_to(_last_brush_pos):
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and pos.distance_to(_last_brush_pos) >= _get_freehand_draw_granularity():
 			if _pen_pressure > 0.0:
 				_update_brush(false)
 			var merge_target := Array(_current_brush_shape.duplicate()).map(func(p): return p + pos)
@@ -3718,9 +3718,15 @@ static func _get_keep_drawing_behavior() -> KeepDrawingBehavior:
 
 static func _get_guarded_brush_granularity() -> float:
 	return min(
-		min(_get_freehand_draw_granularity(), float(_get_brush_size_x()) * (2.0/3.0)),
+		min(_get_brush_shape_fidelity(), float(_get_brush_size_x()) * (2.0/3.0)),
 		float(_get_brush_size_y()) * (2.0/3.0)
 	)
+
+
+static func _get_brush_shape_fidelity() -> int:
+	if ProjectSettings.has_setting(SETTING_NAME_BRUSH_SHAPE_FIDELITY):
+		return ProjectSettings.get_setting(SETTING_NAME_BRUSH_SHAPE_FIDELITY)
+	return 1
 
 
 static func _get_freehand_draw_granularity() -> int:
