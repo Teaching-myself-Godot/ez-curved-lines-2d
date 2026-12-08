@@ -127,6 +127,7 @@ var set_global_position_popup_panel : PopupPanel
 var arc_settings_popup_panel : PopupPanel
 
 var _mouse_or_pen_position := Vector2.ZERO
+var _pen_pressure := 0.0
 
 var _vp_horizontal_scrollbar_locked_value := 0.0
 var _locking_vp_horizontal_scrollbar := false
@@ -423,13 +424,14 @@ func _is_ctrl_or_cmd_pressed() -> bool:
 
 func _update_brush(via_hotkey := false) -> void:
 	var current_brush_curve := Curve2D.new()
+	var s := _pen_pressure if _pen_pressure > 0.0 else 1.0
 	if _get_brush_shape() == BrushShape.ELLIPSE:
 		ScalableVectorShape2D.set_ellipse_points(current_brush_curve,
-				Vector2(_get_brush_size_x(), _get_brush_size_y()), Vector2.ZERO,
+				Vector2(_get_brush_size_x(), _get_brush_size_y()) * s, Vector2.ZERO,
 					deg_to_rad(_get_brush_rotation()))
 	else:
 		ScalableVectorShape2D.set_rect_points(current_brush_curve,
-				_get_brush_size_x(), _get_brush_size_y(), 0.0, 0.0, Vector2.ZERO,
+				_get_brush_size_x() * s, _get_brush_size_y() * s, 0.0, 0.0, Vector2.ZERO,
 					deg_to_rad(_get_brush_rotation()))
 	_current_brush_shape = current_brush_curve.tessellate(_get_default_max_stages(), _get_default_tolerance_degrees())
 	if via_hotkey:
@@ -2799,13 +2801,17 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		update_overlays()
 		if event.is_pressed():
+			if _pen_pressure > 0.0:
+				_update_brush(false)
 			_brush_start_pos = pos
 			_last_brush_pos = pos
 			var new_stroke := PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + pos))
-			_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-					_get_guarded_brush_granularity())
-
+			_update_brush(false)
+			#_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
+					#_get_guarded_brush_granularity())
 		else:
+			_pen_pressure = 0.0
+			_update_brush(false)
 			if is_instance_valid(current_selection):
 				var svs := _create_freehand_shape("BrushStroke")
 				_set_curve_from_brush_stroke(svs, _current_brush_stroke)
@@ -2867,6 +2873,8 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		update_overlays()
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and pos.distance_to(_last_brush_pos):
+			if _pen_pressure > 0.0:
+				_update_brush(false)
 			var merge_target := Array(_current_brush_shape.duplicate()).map(func(p): return p + pos)
 			var direction := _last_brush_pos.direction_to(pos)
 			var extreme1 : Vector2 = Geometry2DUtil.get_closest_point_on_polyline(
@@ -3132,6 +3140,7 @@ func _is_alt_xor_ctrl_held() -> bool:
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		_mouse_or_pen_position = EditorInterface.get_editor_viewport_2d().get_final_transform().affine_inverse() * event.position
+		_pen_pressure = event.pressure
 
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if (event is InputEventKey and (event as InputEventKey).keycode == KEY_Q):
