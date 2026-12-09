@@ -1036,10 +1036,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 			if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 				point_txt = str(i) + handle['is_closed']
 				point_hint_pos = handle['point_position']
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _is_ctrl_or_cmd_pressed():
-				if Input.is_key_pressed(KEY_SHIFT) and svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-					hint_txt += " - Release mouse to set curve handles"
-			elif _is_ctrl_or_cmd_pressed() and Input.is_key_pressed(KEY_SHIFT):
+			if Input.is_key_pressed(KEY_SHIFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 				hint_txt = "- Click to %s point %s selection (%d point%s selected)" % [
 						"remove" if _hover_point_idx in MultiSelectHandler.selection(svs) else "add",
 						"from" if _hover_point_idx in MultiSelectHandler.selection(svs) else "to",
@@ -1051,7 +1048,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 					hint_txt += " - Drag to resize rectange\n - Hold Ctrl to resize out from the offset position"
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.ELLIPSE:
 					hint_txt += " - Drag to resize ellipse\n - Hold Ctrl to resize out from the offset position"
-				elif not Input.is_key_pressed(KEY_SHIFT):
+				else:
 					hint_txt += " - Drag to move"
 				if svs.is_curve_closed():
 					hint_txt += "\n - Double click to break loop"
