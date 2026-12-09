@@ -59,7 +59,7 @@ static func handle_input(event : InputEvent, svs : ScalableVectorShape2D, mouse_
 			if _stashed_curve == null:
 				_stashed_curve = svs.curve.duplicate(true)
 				_svs_under_edit = svs
-			var use_temp_pivot := (not Input.is_key_pressed(KEY_SHIFT)) or svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
+			var use_temp_pivot : bool = (not event.is_command_or_control_pressed()) or svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
 			var rotation_origin = (
 					UniformTransformUtil.temp_pivot
 						if use_temp_pivot and not UniformTransformUtil.temp_pivot == Vector2.INF else
@@ -67,7 +67,7 @@ static func handle_input(event : InputEvent, svs : ScalableVectorShape2D, mouse_
 			)
 			var rotation_target := mouse_pos
 			var ang := rotation_origin.angle_to_point(rotation_target) - rotation_origin.angle_to_point(_drag_start)
-			if (event as InputEventMouseMotion).is_command_or_control_pressed():
+			if (event as InputEventMouseMotion).shift_pressed:
 				ang = snappedf(ang, deg_to_rad(5.0))
 			if ang != _prev_uniform_rotate_angle:
 				var drag_delta := ang - _prev_uniform_rotate_angle
@@ -98,14 +98,14 @@ static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 	if lmb_down:
 		var hint_text := "- Drag to rotate all points (left mouse button held)"
 		if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-			if Input.is_key_pressed(KEY_SHIFT):
-				hint_text += "\n- Rotating around the origin (Shift held)"
+			if ctrl_pressed:
+				hint_text += "\n- Rotating around the origin (Ctrl held)"
 			else:
-				hint_text += "\n- Hold Shift to rotate around origin in stead of pivot"
-		if ctrl_pressed:
-			hint_text += "\n- Rotating in steps of 5° (Ctrl held)"
+				hint_text += "\n- Hold Ctrl to rotate around origin in stead of pivot"
+		if Input.is_key_pressed(KEY_SHIFT):
+			hint_text += "\n- Rotating in steps of 5° (Shift held)"
 		else:
-			hint_text += "\n- Hold Ctrl to rotate in steps of 5°"
+			hint_text += "\n- Hold Shift to rotate in steps of 5°"
 		draw_hint.call(viewport_control, hint_text)
 	else:
 		var hint_text := "- Drag Left Mouse Button to rotate all points"
@@ -117,11 +117,11 @@ static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 				"\n- Press Q to return to normal editing")
 	if lmb_down:
 		var rotation_origin = UniformTransformUtil.temp_pivot if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH else svs.global_position
-		if (rotation_origin == Vector2.INF or Input.is_key_pressed(KEY_SHIFT) or
+		if (rotation_origin == Vector2.INF or ctrl_pressed or
 				svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
 		):
 			rotation_origin = svs.global_position if ScalableVectorShape2D.ShapeType.PATH else svs.to_global(svs.offset)
-		if ctrl_pressed:
+		if Input.is_key_pressed(KEY_SHIFT):
 			var ang := snapped(rotation_origin.angle_to_point(rotation_target), deg_to_rad(5.0))
 			var dst := rotation_origin.distance_to(rotation_target)
 			rotation_target = rotation_origin + Vector2.RIGHT.rotated(ang) * dst
