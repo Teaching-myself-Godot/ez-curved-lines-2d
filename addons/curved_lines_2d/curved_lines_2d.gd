@@ -1975,9 +1975,9 @@ func _update_rect_corner_radius(svs : ScalableVectorShape2D, mouse_pos : Vector2
 	]
 
 
-func _set_45_degree_snap(g_point_pos : Vector2, mouse_pos : Vector2) -> Vector2:
+func _set_5_degree_snap(g_point_pos : Vector2, mouse_pos : Vector2) -> Vector2:
 	var d := g_point_pos.distance_to(mouse_pos)
-	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos) - deg_to_rad(45), deg_to_rad(45))
+	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos) - deg_to_rad(45), deg_to_rad(5))
 	return g_point_pos + (Vector2.ONE.rotated(target_angle).normalized() * d)
 
 
@@ -1985,8 +1985,8 @@ func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mou
 	if idx == 0 and current_selection.is_curve_closed():
 		idx = current_selection.curve.point_count - 1
 
-	var snap_to_45_degrees := Input.is_key_pressed(KEY_SHIFT)
-	var target_pos := _set_45_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_45_degrees else mouse_pos
+	var snap_to_5_degrees := Input.is_key_pressed(KEY_SHIFT)
+	var target_pos := _set_5_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_5_degrees else mouse_pos
 
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_CP):
 		_commit_undo_redo_transaction()
@@ -2000,10 +2000,10 @@ func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mou
 			undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_out', idx, current_selection.curve.get_point_out(idx)])
 
 	current_selection.set_global_curve_cp_in_position(target_pos, idx,
-			_is_snapped_to_pixel() and not snap_to_45_degrees, _get_snap_resolution())
+			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution())
 	undo_redo_transaction[UndoRedoEntry.DOS] = [[
 			current_selection, 'set_global_curve_cp_in_position', target_pos, idx,
-			_is_snapped_to_pixel() and not snap_to_45_degrees, _get_snap_resolution()
+			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution()
 	]]
 	if mirrored:
 		if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
@@ -2120,8 +2120,8 @@ func _update_curve_cp_out_position(current_selection : ScalableVectorShape2D, mo
 	if idx == current_selection.curve.point_count - 1 and current_selection.is_curve_closed():
 		idx = 0
 
-	var snap_to_45_degrees := Input.is_key_pressed(KEY_SHIFT)
-	var target_pos := _set_45_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_45_degrees else mouse_pos
+	var snap_to_5_degrees := Input.is_key_pressed(KEY_SHIFT)
+	var target_pos := _set_5_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_5_degrees else mouse_pos
 
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_CP):
 		_commit_undo_redo_transaction()
@@ -2135,10 +2135,10 @@ func _update_curve_cp_out_position(current_selection : ScalableVectorShape2D, mo
 			undo_redo_transaction[UndoRedoEntry.UNDOS].append([current_selection.curve, 'set_point_in', idx, current_selection.curve.get_point_in(idx)])
 
 	current_selection.set_global_curve_cp_out_position(target_pos, idx,
-			_is_snapped_to_pixel() and not snap_to_45_degrees, _get_snap_resolution())
+			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution())
 	undo_redo_transaction[UndoRedoEntry.DOS] = [[
 			current_selection, 'set_global_curve_cp_out_position', target_pos, idx,
-			_is_snapped_to_pixel() and not snap_to_45_degrees, _get_snap_resolution()
+			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution()
 	]]
 	if mirrored:
 		if current_selection.is_curve_closed() and idx == 0:
