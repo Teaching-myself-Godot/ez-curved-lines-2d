@@ -61,7 +61,8 @@ static func _is_dragging(event : InputEvent, svs : ScalableVectorShape2D) -> boo
 
 
 static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_point_idx : int,
-			mouse_pos : Vector2, is_snapped_to_pixed : bool, snap_resolution : Vector2) -> bool:
+			mouse_pos : Vector2, is_snapped_to_pixed : bool, snap_resolution : Vector2,
+			_set_5_degree_snap : Callable) -> bool:
 	if hover_point_idx < 0:
 		return false
 	if hover_point_idx not in selection(svs):
@@ -71,6 +72,7 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
 	):
 		if event.pressed:
+			_move_drag_start = svs.to_global(svs.curve.get_point_position(hover_point_idx))
 			for i in selection(svs):
 				_stored_positions[i] = svs.curve.get_point_position(i)
 		else:
@@ -81,14 +83,16 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 				undo_redo.add_undo_method(svs.curve, "set_point_position", i, _stored_positions[i])
 			undo_redo.commit_action(false)
 			_stored_positions.clear()
-		return true
+		return false
 
 	if  (
 		event is InputEventMouseMotion and
 		Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	):
 		var pos_before := svs.curve.get_point_position(hover_point_idx)
-		svs.set_global_curve_point_position(mouse_pos, hover_point_idx, is_snapped_to_pixed, snap_resolution,
+		var target_pos := _set_5_degree_snap.call(_move_drag_start, mouse_pos) if event.shift_pressed else mouse_pos
+		svs.set_global_curve_point_position(target_pos, hover_point_idx,
+				is_snapped_to_pixed and not event.shift_pressed, snap_resolution,
 				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale())
 		var pos_after := svs.curve.get_point_position(hover_point_idx)
 		var delta := pos_after - pos_before

@@ -900,6 +900,8 @@ func _get_points_in_viewport_area(svs : ScalableVectorShape2D, area : Rect2) -> 
 	return result
 
 
+
+
 func _draw_control_point_handle(viewport_control : Control, svs : ScalableVectorShape2D,
 		handle : Dictionary, prefix : String, is_hovered : bool, self_is_hovered : bool) -> String:
 	if handle[prefix].length():
@@ -920,6 +922,11 @@ func _draw_control_point_handle(viewport_control : Control, svs : ScalableVector
 			else:
 				hint_txt += "\n - Hold Alt + Drag to move mirrored"
 				hint_txt += "\n - Alt + Right Click to set exact global position"
+			if Input.is_key_pressed(KEY_SHIFT):
+				hint_txt += "\n - Snapped to %d° angle (Shift Held)" % _get_5_degree_snapped_angle(handle["point_position"], handle[prefix + "_position"])
+			else:
+				hint_txt += "\n - Hold Shift to snap direction"
+
 			return hint_txt
 	return ""
 
@@ -1049,7 +1056,13 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.ELLIPSE:
 					hint_txt += " - Drag to resize ellipse\n - Hold Ctrl to resize out from the offset position"
 				else:
-					hint_txt += " - Drag to move"
+					if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+						if Input.is_key_pressed(KEY_SHIFT):
+							hint_txt += " - Snapped to %d° angle (Shift Held)" % _get_5_degree_snapped_angle(_drag_start, _mouse_or_pen_position)
+						else:
+							hint_txt += " - Moving point (Hold Shift to snap direction)"
+					else:
+						hint_txt += " - Drag to move point"
 				if svs.is_curve_closed():
 					hint_txt += "\n - Double click to break loop"
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
@@ -1778,6 +1791,8 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					.map(_vp_transform), Color.WEB_GRAY, 1.0)
 		if not(result.line or result.collision_polygon or result.polygon):
 			_draw_curve(viewport_control, result, false)
+		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_key_pressed(KEY_SHIFT) and _hover_point_idx > -1:
+			viewport_control.draw_line(_vp_transform(_drag_start), _set_5_degree_snap(_vp_transform(_drag_start), _vp_transform(_mouse_or_pen_position)), result.shape_hint_color)
 
 
 func _draw_preview(viewport_control : Control) -> void:
@@ -1890,6 +1905,7 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_POINT):
 		_commit_undo_redo_transaction()
 	if not in_undo_redo_transaction:
+		_drag_start = current_selection.to_global(current_selection.curve.get_point_position(idx))
 		_curve_under_edit_is_closed = current_selection.is_curve_closed()
 		_start_undo_redo_transaction("Move point on " + str(current_selection), UndoRedoActionType.DRAGGING_POINT)
 		if idx == 0 and _curve_under_edit_is_closed:
@@ -1901,24 +1917,26 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 			current_selection.curve, 'set_point_position', idx, current_selection.curve.get_point_position(idx)
 		])
 
+	var snap_to_5_degrees := Input.is_key_pressed(KEY_SHIFT)
+	var target_pos = _set_5_degree_snap(_drag_start, mouse_pos) if snap_to_5_degrees else mouse_pos
 	undo_redo_transaction[UndoRedoEntry.DOS] = []
 	if idx == 0 and _curve_under_edit_is_closed:
 		var idx_1 = current_selection.curve.point_count - 1
 		undo_redo_transaction[UndoRedoEntry.DOS].append([
-				current_selection, 'set_global_curve_point_position', mouse_pos, idx_1,
-				_is_snapped_to_pixel(), _get_snap_resolution(),
+				current_selection, 'set_global_curve_point_position', target_pos, idx_1,
+				_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution(),
 				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
 		])
-		current_selection.set_global_curve_point_position(mouse_pos, idx_1,
+		current_selection.set_global_curve_point_position(target_pos, idx_1,
 				_is_snapped_to_pixel(), _get_snap_resolution(),
 				EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale())
 	undo_redo_transaction[UndoRedoEntry.DOS].append([
-			current_selection, 'set_global_curve_point_position', mouse_pos, idx,
-			_is_snapped_to_pixel(), _get_snap_resolution(),
+			current_selection, 'set_global_curve_point_position', target_pos, idx,
+			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution(),
 			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
 	])
-	current_selection.set_global_curve_point_position(mouse_pos, idx,
-			_is_snapped_to_pixel(), _get_snap_resolution(),
+	current_selection.set_global_curve_point_position(target_pos, idx,
+			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution(),
 			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
 	)
 
@@ -1979,6 +1997,10 @@ func _set_5_degree_snap(g_point_pos : Vector2, mouse_pos : Vector2) -> Vector2:
 	var d := g_point_pos.distance_to(mouse_pos)
 	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos) - deg_to_rad(45), deg_to_rad(5))
 	return g_point_pos + (Vector2.ONE.rotated(target_angle).normalized() * d)
+
+
+func _get_5_degree_snapped_angle(a, b) -> int:
+	return int(roundf(rad_to_deg(a.angle_to_point(_set_5_degree_snap(a, b)))))
 
 
 func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mouse_pos : Vector2, idx : int, mirrored : bool) -> void:
@@ -3249,6 +3271,15 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				return false
 			else:
 				update_overlays()
+		if MultiSelectHandler.move_points(event, current_selection, _hover_point_idx,
+				_svp_mouse_pos(
+					_mouse_or_pen_position, current_selection
+				), _is_snapped_to_pixel(), _get_snap_resolution(),
+				_set_5_degree_snap
+		):
+			_drag_start = MultiSelectHandler._move_drag_start
+			update_overlays()
+			return true
 		if MultiSelectHandler.is_selecting(event, current_selection,
 				_handle_has_hover(current_selection), _hover_point_idx):
 			var last_sel := MultiSelectHandler.handle_selecting(event, current_selection,
@@ -3263,13 +3294,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			return true
 		if (not _handle_has_hover(current_selection)) and MultiSelectHandler.clear_selection_if_rmb_clicked(event, current_selection):
 			return true
-		if MultiSelectHandler.move_points(event, current_selection, _hover_point_idx,
-				_svp_mouse_pos(
-					_mouse_or_pen_position, current_selection
-				), _is_snapped_to_pixel(), _get_snap_resolution(),
-		):
-			update_overlays()
-			return true
+
 		if MultiSelectHandler.delete_points(event, current_selection):
 			update_overlays()
 			return true

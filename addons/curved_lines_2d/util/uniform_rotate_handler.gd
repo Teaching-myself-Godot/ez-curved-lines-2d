@@ -122,7 +122,7 @@ static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 		):
 			rotation_origin = svs.global_position if ScalableVectorShape2D.ShapeType.PATH else svs.to_global(svs.offset)
 		if Input.is_key_pressed(KEY_SHIFT):
-			var ang := snapped(rotation_origin.angle_to_point(rotation_target), deg_to_rad(5.0))
+			var ang := snappedf(rotation_origin.angle_to_point(rotation_target), deg_to_rad(5.0))
 			var dst := rotation_origin.distance_to(rotation_target)
 			rotation_target = rotation_origin + Vector2.RIGHT.rotated(ang) * dst
 		viewport_control.draw_line(
