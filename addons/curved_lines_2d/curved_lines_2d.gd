@@ -1265,9 +1265,20 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 	if (_is_ctrl_or_cmd_pressed() and _hover_point_idx < 0 and
 			svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed()):
 		if _hover_cp_in_idx < 0 and _hover_cp_out_idx < 0:
-			_draw_add_point_hint_line(viewport_control, svs, p)
-			_draw_crosshair(viewport_control, p)
-			_draw_hint(viewport_control, "- Click to add point here (Ctrl held)")
+			var hint := " - Click to add point here (Ctrl held)"
+			if Input.is_key_pressed(KEY_SHIFT):
+				var idx := svs.curve.point_count - 1 if _adding_points_at_end else 0
+				var p0 := svs.to_global(svs.curve.get_point_position(idx))
+				var p1 := _vp_transform(_set_5_degree_snap(p0, _mouse_or_pen_position))
+				_draw_add_point_hint_line(viewport_control, svs, p1)
+				_draw_crosshair(viewport_control, p1)
+				hint += "\n - Snapped to %d° angle (Shift Held)" % _get_5_degree_snapped_angle(p0, _mouse_or_pen_position)
+			else:
+				_draw_add_point_hint_line(viewport_control, svs, p)
+				_draw_crosshair(viewport_control, p)
+				hint += "\n - Hold Shift to snap placement direction"
+			_draw_hint(viewport_control, hint)
+
 	elif Input.is_key_pressed(KEY_SHIFT):
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			viewport_control.draw_rect(MultiSelectHandler.selection_area,
@@ -2332,6 +2343,7 @@ func _remove_arc(svs : ScalableVectorShape2D, start_point_idx : int) -> void:
 func _add_point_on_position(svs : ScalableVectorShape2D, pos : Vector2) -> void:
 	if svs.shape_type != ScalableVectorShape2D.ShapeType.PATH:
 		return
+
 	if _adding_points_at_end:
 		_add_point_to_curve(svs, svs.to_local(pos))
 	else:
@@ -3333,11 +3345,16 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_toggle_loop_if_applies(current_selection, 0)
 				return true
 			elif _is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed():
-				if _is_snapped_to_pixel():
-					mouse_pos = mouse_pos.snapped(_get_snap_resolution())
+				var idx : int = current_selection.curve.point_count - 1 if _adding_points_at_end else 0
+				var snap_to_5_degrees = Input.is_key_pressed(KEY_SHIFT)
+				var target_pos = _set_5_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_5_degrees else mouse_pos
+
+				if _is_snapped_to_pixel() and not snap_to_5_degrees:
+					target_pos = mouse_pos.snapped(_get_snap_resolution())
 				if event.is_pressed() and not current_selection.is_curve_closed():
-					_add_point_on_position(current_selection, mouse_pos)
-					_set_handle_hover(mouse_pos, current_selection)
+					_add_point_on_position(current_selection, target_pos)
+					_reset_hover_states()
+					_hover_point_idx = idx + 1 if _adding_points_at_end else 0
 				return true
 			elif _is_svs_valid(current_selection) and _hover_closest_point_on_curve:
 				var cp_md : ClosestPointOnCurveMeta = _hover_closest_point_on_curve
