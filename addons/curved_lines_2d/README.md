@@ -468,8 +468,10 @@ The `spin` property can be used to set keyframes in an `AnimationPlayer` and is 
 ### Rotating Paths
 
 When the `Shape Type Settings > Shape Type` is `Path`, all the points can be rotated in 2 ways:
-1. Around the `Node2D`'s pivot
-2. Around their natural center (by holding the `Shift` button - this is not perfect, but comes close enough)
+1. Around a temporary pivot that can be moved by dragging
+2. Around the `Node2D`'s pivot  (by holding the `Ctrl` button)
+
+When holding `Shift` points rotate in steps of 5°.
 
 ![Uniform Rotate a Path Hole](./screenshots/uniform_rotate_a_path_hole.png)
 
@@ -488,8 +490,8 @@ The `size` property can be used to set keyframes in an `AnimationPlayer` and is 
 ### Resizing Paths
 
 When the `Shape Type Settings > Shape Type` is `Path`, all the points can be resized in 2 ways:
-1. Away from / towards the `Node2D`'s pivot
-2. Away from / towards their natural center (by holding Shift)
+1. Around a temporary pivot that can be moved by dragging
+2. Around the `Node2D`'s pivot  (by holding the `Ctrl` button)
 
 
 
@@ -535,7 +537,6 @@ By holding alt and left-clicking while hovering over a line segment you add a po
 ## Subdividing a shape
 
 Hold Alt and press Right Click on the edge of a shape subdivide all edges on the shape.
-
 
 ## Bending a curve
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.11.1
+## 3.11.2
 
 ### Added
 
@@ -13,6 +13,10 @@
 - Drag start- and endpoint over each other to close a curve
 - Add basic drag support for pen devices
 - Create empty shape with one point using Ctrl + Click when a non-ScalableVectorShape2D node is selected
+- Add point will snap to a position at a 5° angle relative to the point it is added after while shift is held
+- Drag curve handle will snap to a position at a 5° angle relative to its owning point while shift is held
+- Move point(s) will snap to a position at a 5° degree angle relative relative to its current position shift is held
+- Translate points will move point positions with respect to a common origin that is moved at a 5° angle relative to its previous position when shift is held
 
 ### Changed
 
@@ -21,6 +25,9 @@
 - ⚠️ Alt + Drag to move curve handles mirrored in stead of Shift + Drag
 - ⚠️ Alt + Right Click to set global position of point & handle in stead of Alt + Left Click
 - ⚠️ Alt + Right Click on the edge of a shape subdivides its curve in stead of Double Click
+- ⚠️ Rotate points tool snaps all point which are rotated at 5° degree steps when using Shift in stead of Ctrl
+- ⚠️ Rotate points tool changes origin using Ctrl in stead of Shift
+- ⚠️ Scale points tool uses Ctrl to scale out from origin in stead of Shift
 - Bugfix: Deformation map stays in tact when adding points
 
 ## 3.10.2
