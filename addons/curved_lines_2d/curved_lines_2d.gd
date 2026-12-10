@@ -139,6 +139,7 @@ var _locking_vp_vertical_scrollbar := false
 var svs_edit_buttons : Control
 var _svs_edit_mode := SVSEditMode.NONE
 var _drag_start := Vector2.ZERO
+var _translate_step_drag_start := Vector2.ZERO
 var _lmb_is_down_inside_viewport := false
 
 # Hover state helpers
@@ -2555,6 +2556,7 @@ func _handle_input_for_uniform_translate(event : InputEvent, svs : ScalableVecto
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		if (event as InputEventMouseButton).pressed:
 			_drag_start = mouse_pos
+			_translate_step_drag_start = mouse_pos
 			if not in_undo_redo_transaction:
 				_start_undo_redo_transaction("Translate curve points for %s" % str(svs))
 		update_overlays()
@@ -2563,11 +2565,13 @@ func _handle_input_for_uniform_translate(event : InputEvent, svs : ScalableVecto
 	if event is InputEventMouseMotion:
 		update_overlays()
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			var drag_delta := mouse_pos - _drag_start
-			if _is_snapped_to_pixel():
+			var snap_to_5_degrees := Input.is_key_pressed(KEY_SHIFT)
+			var target_pos := _set_5_degree_snap(_drag_start, mouse_pos) if snap_to_5_degrees else mouse_pos
+			var drag_delta := target_pos - _translate_step_drag_start
+			if _is_snapped_to_pixel() and not snap_to_5_degrees:
 				drag_delta = drag_delta.snapped(_get_snap_resolution())
 			if drag_delta.abs() > Vector2.ZERO:
-				_drag_start = mouse_pos
+				_translate_step_drag_start = target_pos
 				undo_redo_transaction[UndoRedoEntry.DOS].append([svs, 'translate_points_by', drag_delta, MultiSelectHandler.selection(svs)])
 				undo_redo_transaction[UndoRedoEntry.UNDOS].append([svs, 'translate_points_by', -drag_delta, MultiSelectHandler.selection(svs)])
 				svs.translate_points_by(drag_delta, MultiSelectHandler.selection(svs))
