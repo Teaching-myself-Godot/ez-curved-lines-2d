@@ -41,6 +41,7 @@ const SETTING_NAME_CURVE_TOLERANCE_DEGREES := "addons/curved_lines_2d/default_to
 const SETTING_NAME_CURVE_MAX_STAGES := "addons/curved_lines_2d/default_max_stages"
 
 const SETTING_NAME_ANTIALIASED_LINE_2D := "addons/curved_lines_2d/antialiased_line_2d"
+const SETTING_NAME_SNAP_DEGREES := "addons/curved_lines_2d/snap_degrees"
 
 const SETTING_NAME_KEEP_DRAWING := "addons/curved_lines_2d/keep_drawing"
 const SETTING_NAME_FREEHAND_DRAW_GRANULARITY := "addons/curved_lines_2d/granularity"
@@ -1058,7 +1059,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 				else:
 					if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 						if Input.is_key_pressed(KEY_SHIFT):
-							hint_txt += " - Snapped to %d° angle (Shift Held)" % _get_5_degree_snapped_angle(_drag_start, _mouse_or_pen_position)
+							hint_txt += " - Snapped to %d° angle (Shift Held)" % _get_5_degree_snapped_angle(_translate_step_drag_start, _mouse_or_pen_position)
 						else:
 							hint_txt += " - Moving point (Hold Shift to snap direction)"
 					else:
@@ -1769,6 +1770,15 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					_draw_hint, _lmb_is_down_inside_viewport, _vp_transform,
 					_get_svp_transform(current_selection), mouse_pos,
 					_is_snapped_to_pixel(), _get_snap_resolution())
+		elif (
+			current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH and
+			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_key_pressed(KEY_SHIFT) and _hover_point_idx > -1 and
+			not Input.is_key_pressed(KEY_ALT) and
+			_translate_step_drag_start != Vector2.INF and _mouse_or_pen_position != Vector2.INF and (
+				in_undo_redo_transaction or MultiSelectHandler.in_undo_redo_transaction
+			)
+		):
+			viewport_control.draw_line(_vp_transform(_translate_step_drag_start), _set_5_degree_snap(_vp_transform(_translate_step_drag_start), _vp_transform(_mouse_or_pen_position)), current_selection.shape_hint_color)
 	elif (not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed and _svs_edit_mode == SVSEditMode.NONE) and _create_empty_path_with_ctrl_clidk():
 		if _is_ctrl_or_cmd_pressed():
 			_draw_hint(viewport_control, "- Click to create an Empty Path (Ctrl Held)")
@@ -1802,14 +1812,7 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					.map(_vp_transform), Color.WEB_GRAY, 1.0)
 		if not(result.line or result.collision_polygon or result.polygon):
 			_draw_curve(viewport_control, result, false)
-		if (
-			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_key_pressed(KEY_SHIFT) and _hover_point_idx > -1 and
-			not Input.is_key_pressed(KEY_ALT) and
-			_translate_step_drag_start != Vector2.INF and _mouse_or_pen_position != Vector2.INF and (
-				in_undo_redo_transaction or MultiSelectHandler.in_undo_redo_transaction
-			)
-		):
-			viewport_control.draw_line(_vp_transform(_translate_step_drag_start), _set_5_degree_snap(_vp_transform(_translate_step_drag_start), _vp_transform(_mouse_or_pen_position)), result.shape_hint_color)
+
 
 
 func _draw_preview(viewport_control : Control) -> void:
@@ -2012,12 +2015,12 @@ func _update_rect_corner_radius(svs : ScalableVectorShape2D, mouse_pos : Vector2
 
 func _set_5_degree_snap(g_point_pos : Vector2, mouse_pos : Vector2) -> Vector2:
 	var d := g_point_pos.distance_to(mouse_pos)
-	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos) - deg_to_rad(45), deg_to_rad(45))
-	return g_point_pos + (Vector2.ONE.rotated(target_angle).normalized() * d)
+	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos), deg_to_rad(_snap_degrees()))
+	return g_point_pos + (Vector2.RIGHT.rotated(target_angle).normalized() * d)
 
 
 func _get_5_degree_snapped_angle(a, b) -> int:
-	return int(roundf(rad_to_deg(a.angle_to_point(_set_5_degree_snap(a, b)))))
+	return snappedf(rad_to_deg(a.angle_to_point(b)), _snap_degrees())
 
 
 func _update_curve_cp_in_position(current_selection : ScalableVectorShape2D, mouse_pos : Vector2, idx : int, mirrored : bool) -> void:
@@ -3749,6 +3752,12 @@ static func _use_antialiased_line_2d() -> bool:
 	if ProjectSettings.has_setting(SETTING_NAME_ANTIALIASED_LINE_2D):
 		return ProjectSettings.get_setting(SETTING_NAME_ANTIALIASED_LINE_2D)
 	return false
+
+
+static func _snap_degrees() -> float:
+	if ProjectSettings.has_setting(SETTING_NAME_SNAP_DEGREES):
+		return ProjectSettings.get_setting(SETTING_NAME_SNAP_DEGREES)
+	return 45.0
 
 
 static func _get_default_tolerance_degrees() -> float:
