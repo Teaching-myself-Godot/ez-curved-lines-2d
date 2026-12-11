@@ -1044,12 +1044,11 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 			if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 				point_txt = str(i) + handle['is_closed']
 				point_hint_pos = handle['point_position']
-			if Input.is_key_pressed(KEY_SHIFT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				hint_txt = "- Click to %s point %s selection (%d point%s selected)" % [
-						"remove" if _hover_point_idx in MultiSelectHandler.selection(svs) else "add",
-						"from" if _hover_point_idx in MultiSelectHandler.selection(svs) else "to",
-						MultiSelectHandler.get_point_count(svs),
-						"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
+			if _hover_point_idx in MultiSelectHandler.selection(svs):
+				hint_txt = " - Drag to move selected points"
+				hint_txt += "\n - Alt + Shift + Click to remove point from selection (%d point%s selected)" % [
+					MultiSelectHandler.get_point_count(svs),
+					"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
 				]
 			else:
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.RECT:
@@ -1805,6 +1804,7 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 			_draw_curve(viewport_control, result, false)
 		if (
 			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_key_pressed(KEY_SHIFT) and _hover_point_idx > -1 and
+			not Input.is_key_pressed(KEY_ALT) and
 			_translate_step_drag_start != Vector2.INF and _mouse_or_pen_position != Vector2.INF and (
 				in_undo_redo_transaction or MultiSelectHandler.in_undo_redo_transaction
 			)
@@ -3300,14 +3300,19 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			_translate_step_drag_start = MultiSelectHandler._move_drag_start
 			update_overlays()
 			return true
-		if MultiSelectHandler.is_selecting(event, current_selection,
+		if MultiSelectHandler.is_selecting_by_click(event, current_selection,
 				_handle_has_hover(current_selection), _hover_point_idx):
-			var last_sel := MultiSelectHandler.handle_selecting(event, current_selection,
+			var pt_idx := MultiSelectHandler.handle_selecting_by_click(event, current_selection,
+					_handle_has_hover(current_selection), _hover_point_idx)
+			if not current_selection.is_curve_closed():
+				_adding_points_at_end = pt_idx != 0
+			return true
+		if MultiSelectHandler.is_selecting_by_drag(event, current_selection,
+				_handle_has_hover(current_selection), _hover_point_idx):
+			MultiSelectHandler.handle_selecting_by_drag(event, current_selection,
 					_handle_has_hover(current_selection), _hover_point_idx,
 					_get_points_in_viewport_area
 			)
-			if last_sel > -1:
-				_adding_points_at_end = false if last_sel == 0 else true
 			if Input.is_key_pressed(KEY_SHIFT):
 				_set_handle_hover(mouse_pos, current_selection)
 			update_overlays()

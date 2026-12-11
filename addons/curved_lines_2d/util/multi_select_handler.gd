@@ -23,7 +23,7 @@ static func _is_shift_held_on_point_handle(event : InputEvent,
 
 
 static func _is_shift_click_on_point_handle(event : InputEvent,
-			handle_has_hover : bool, hover_point_idx : int):
+			handle_has_hover : bool, hover_point_idx : int) -> bool:
 	return (
 		_is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
 			and
@@ -31,6 +31,11 @@ static func _is_shift_click_on_point_handle(event : InputEvent,
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and
 		not (event as InputEventMouseButton).pressed
 	)
+
+
+static func _is_alt_shift_click_on_point_handle(event : InputEvent,
+			handle_has_hover : bool, hover_point_idx : int) -> bool:
+	return _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx) and (event as InputEventMouseButton).alt_pressed
 
 
 static func _is_drag_button_event(event : InputEvent, svs : ScalableVectorShape2D) -> bool:
@@ -88,7 +93,7 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 				undo_redo.add_undo_method(svs.curve, "set_point_position", i, _stored_positions[i])
 			undo_redo.commit_action(false)
 			_stored_positions.clear()
-			return true
+			return false
 
 	if  (
 		event is InputEventMouseMotion and
@@ -146,14 +151,22 @@ static func delete_points(event : InputEvent, svs : ScalableVectorShape2D) -> bo
 	return false
 
 
-static func is_selecting(event : InputEvent, svs : ScalableVectorShape2D,
+static func is_selecting_by_drag(event : InputEvent, svs : ScalableVectorShape2D,
 			handle_has_hover : bool, hover_point_idx : int) -> bool:
 	return _is_dragging(event, svs) and not handle_has_hover or _is_drag_button_event(event, svs)
 
 
-static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
-			handle_has_hover : bool, hover_point_idx : int, area_check : Callable) -> int:
-	if _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+static func is_selecting_by_click(event : InputEvent, svs : ScalableVectorShape2D,
+			handle_has_hover : bool, hover_point_idx : int) -> bool:
+
+	return (_is_alt_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx)
+			or _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx))
+
+
+static func handle_selecting_by_click(event : InputEvent, svs : ScalableVectorShape2D,
+			handle_has_hover : bool, hover_point_idx : int) -> int:
+	if _is_alt_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+		_move_drag_start = Vector2.INF
 		if svs not in selected_points:
 			selected_points[svs] = []
 		if hover_point_idx in selected_points[svs]:
@@ -163,13 +176,22 @@ static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			elif svs.is_curve_closed() and hover_point_idx == 0:
 				selected_points[svs].erase(svs.curve.point_count - 1)
 			return -1
-		else:
+	elif _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+		if svs not in selected_points:
+			selected_points[svs] = []
+		if hover_point_idx not in selected_points[svs]:
+			selected_points[svs].erase(hover_point_idx)
 			selected_points[svs].append(hover_point_idx)
 			if svs.is_curve_closed() and hover_point_idx == svs.curve.point_count - 1:
 				selected_points[svs].append(0)
 			elif svs.is_curve_closed() and hover_point_idx == 0:
 				selected_points[svs].append(svs.curve.point_count - 1)
 			return hover_point_idx
+	return -1
+
+
+static func handle_selecting_by_drag(event : InputEvent, svs : ScalableVectorShape2D,
+			handle_has_hover : bool, hover_point_idx : int, area_check : Callable) -> void:
 
 	if _is_drag_start(event, svs):
 		_stashed_selected_points = selection(svs).duplicate()
@@ -183,7 +205,7 @@ static func handle_selecting(event : InputEvent, svs : ScalableVectorShape2D,
 			select_points_in_area(svs, area_check)
 	if _is_drag_end(event, svs):
 		clear_selection_area()
-	return -1
+
 
 
 static func select_all_points(svs : ScalableVectorShape2D) -> void:
