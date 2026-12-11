@@ -111,7 +111,8 @@ func load_svg(file_path : String, scene_root : Node = Node2D.new(),
 			var result := await GreasePencilAnimationImporter.import_blender_svg(
 				self, svg_xml_node, file_path,
 				grease_pencil_import_form.get_resource_dir(),
-				grease_pencil_import_form.get_animation_name()
+				grease_pencil_import_form.get_animation_name(),
+				scene_root, undo_redo
 			)
 			return result
 	var result := await parse_svg_xml_to_nodes(svg_xml_node,
