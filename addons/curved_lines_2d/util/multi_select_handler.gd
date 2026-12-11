@@ -4,6 +4,7 @@ class_name MultiSelectHandler extends Object
 static var _move_drag_start := Vector2.INF
 static var selected_points : Dictionary[ScalableVectorShape2D, Array] = {}
 static var selection_area := Rect2(Vector2.ZERO, Vector2.ZERO)
+static var in_undo_redo_transaction := false
 static var _stored_positions : Dictionary[int, Vector2] = {}
 static var _stashed_selected_points : Array = []
 
@@ -28,7 +29,7 @@ static func _is_shift_click_on_point_handle(event : InputEvent,
 			and
 		(event is InputEventMouseButton) and
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and
-		(event as InputEventMouseButton).pressed
+		not (event as InputEventMouseButton).pressed
 	)
 
 
@@ -73,9 +74,13 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 	):
 		if event.pressed:
 			_move_drag_start = svs.to_global(svs.curve.get_point_position(hover_point_idx))
+			in_undo_redo_transaction = true
 			for i in selection(svs):
 				_stored_positions[i] = svs.curve.get_point_position(i)
+			return false
 		else:
+			_move_drag_start = Vector2.INF
+			in_undo_redo_transaction = false
 			var undo_redo := EditorInterface.get_editor_undo_redo()
 			undo_redo.create_action("Move %d points" % get_point_count(svs))
 			for i in _stored_positions.keys():
@@ -83,7 +88,7 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 				undo_redo.add_undo_method(svs.curve, "set_point_position", i, _stored_positions[i])
 			undo_redo.commit_action(false)
 			_stored_positions.clear()
-		return false
+			return true
 
 	if  (
 		event is InputEventMouseMotion and

@@ -1803,8 +1803,13 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 					.map(_vp_transform), Color.WEB_GRAY, 1.0)
 		if not(result.line or result.collision_polygon or result.polygon):
 			_draw_curve(viewport_control, result, false)
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_key_pressed(KEY_SHIFT) and _hover_point_idx > -1:
-			viewport_control.draw_line(_vp_transform(_drag_start), _set_5_degree_snap(_vp_transform(_drag_start), _vp_transform(_mouse_or_pen_position)), result.shape_hint_color)
+		if (
+			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_key_pressed(KEY_SHIFT) and _hover_point_idx > -1 and
+			_translate_step_drag_start != Vector2.INF and _mouse_or_pen_position != Vector2.INF and (
+				in_undo_redo_transaction or MultiSelectHandler.in_undo_redo_transaction
+			)
+		):
+			viewport_control.draw_line(_vp_transform(_translate_step_drag_start), _set_5_degree_snap(_vp_transform(_translate_step_drag_start), _vp_transform(_mouse_or_pen_position)), result.shape_hint_color)
 
 
 func _draw_preview(viewport_control : Control) -> void:
@@ -1917,7 +1922,7 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 	if _in_other_undo_redo_transaction(UndoRedoActionType.DRAGGING_POINT):
 		_commit_undo_redo_transaction()
 	if not in_undo_redo_transaction:
-		_drag_start = current_selection.to_global(current_selection.curve.get_point_position(idx))
+		_translate_step_drag_start = current_selection.to_global(current_selection.curve.get_point_position(idx))
 		_curve_under_edit_is_closed = current_selection.is_curve_closed()
 		_start_undo_redo_transaction("Move point on " + str(current_selection), UndoRedoActionType.DRAGGING_POINT)
 		if idx == 0 and _curve_under_edit_is_closed:
@@ -1930,7 +1935,7 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 		])
 
 	var snap_to_5_degrees := Input.is_key_pressed(KEY_SHIFT)
-	var target_pos = _set_5_degree_snap(_drag_start, mouse_pos) if snap_to_5_degrees else mouse_pos
+	var target_pos = _set_5_degree_snap(_translate_step_drag_start, mouse_pos) if snap_to_5_degrees else mouse_pos
 	undo_redo_transaction[UndoRedoEntry.DOS] = []
 	if idx == 0 and _curve_under_edit_is_closed:
 		var idx_1 = current_selection.curve.point_count - 1
@@ -2007,7 +2012,7 @@ func _update_rect_corner_radius(svs : ScalableVectorShape2D, mouse_pos : Vector2
 
 func _set_5_degree_snap(g_point_pos : Vector2, mouse_pos : Vector2) -> Vector2:
 	var d := g_point_pos.distance_to(mouse_pos)
-	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos) - deg_to_rad(45), deg_to_rad(5))
+	var target_angle := snappedf(g_point_pos.angle_to_point(mouse_pos) - deg_to_rad(45), deg_to_rad(45))
 	return g_point_pos + (Vector2.ONE.rotated(target_angle).normalized() * d)
 
 
@@ -3183,6 +3188,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		_mouse_or_pen_position = EditorInterface.get_editor_viewport_2d().get_final_transform().affine_inverse() * event.position
 
+	if (in_undo_redo_transaction and event is InputEventMouseButton
+			and event.button_index == MOUSE_BUTTON_LEFT
+			and not event.is_pressed()):
+		_commit_undo_redo_transaction()
+		return true
+
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if (event is InputEventKey and (event as InputEventKey).keycode == KEY_Q):
 		scalable_vector_shapes_2d_dock.create_tab._unhandled_input(event)
@@ -3238,14 +3249,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_lmb_is_down_inside_viewport = (event as InputEventMouseButton).pressed
 
-	if (in_undo_redo_transaction and event is InputEventMouseButton
-			and event.button_index == MOUSE_BUTTON_LEFT
-			and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
-		_commit_undo_redo_transaction()
-	if (in_undo_redo_transaction and event is InputEventKey
-			and event.keycode == KEY_SHIFT and
-			not Input.is_key_pressed(KEY_SHIFT)):
-		_commit_undo_redo_transaction()
+
 	if not _is_editing_enabled():
 		return false
 	if not _is_change_pivot_button_active() and not _get_select_mode_button().button_pressed:
@@ -3293,7 +3297,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				), _is_snapped_to_pixel(), _get_snap_resolution(),
 				_set_5_degree_snap
 		):
-			_drag_start = MultiSelectHandler._move_drag_start
+			_translate_step_drag_start = MultiSelectHandler._move_drag_start
 			update_overlays()
 			return true
 		if MultiSelectHandler.is_selecting(event, current_selection,
