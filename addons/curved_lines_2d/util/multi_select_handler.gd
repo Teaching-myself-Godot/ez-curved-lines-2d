@@ -66,6 +66,17 @@ static func _is_dragging(event : InputEvent, svs : ScalableVectorShape2D) -> boo
 	)
 
 
+static func move_points_by(svs : ScalableVectorShape2D, delta : Vector2) -> void:
+	var undo_redo := EditorInterface.get_editor_undo_redo()
+	undo_redo.create_action("Move %d points" % get_point_count(svs))
+	for i in selection(svs):
+		var _prev_point := svs.curve.get_point_position(i)
+		svs.set_global_curve_point_position(svs.to_global(svs.curve.get_point_position(i)) + delta, i, false, Vector2.ONE)
+		undo_redo.add_do_method(svs.curve, "set_point_position", i, svs.curve.get_point_position(i))
+		undo_redo.add_undo_method(svs.curve, "set_point_position", i, _prev_point)
+	undo_redo.commit_action(false)
+
+
 static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_point_idx : int,
 			mouse_pos : Vector2, is_snapped_to_pixed : bool, snap_resolution : Vector2,
 			_set_5_degree_snap : Callable) -> bool:

@@ -42,6 +42,7 @@ const SETTING_NAME_CURVE_MAX_STAGES := "addons/curved_lines_2d/default_max_stage
 
 const SETTING_NAME_ANTIALIASED_LINE_2D := "addons/curved_lines_2d/antialiased_line_2d"
 const SETTING_NAME_SNAP_DEGREES := "addons/curved_lines_2d/snap_degrees"
+const SETTING_NAME_NUDGE := "addons/curved_lines_2d/nudge"
 
 const SETTING_NAME_KEEP_DRAWING := "addons/curved_lines_2d/keep_drawing"
 const SETTING_NAME_FREEHAND_DRAW_GRANULARITY := "addons/curved_lines_2d/granularity"
@@ -997,10 +998,11 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 
 	for i in range(handles.size()):
 		var handle = handles[i]
-
 		var is_hovered : bool = _hover_point_idx == i
 		var cp_in_is_hovered : bool = _hover_cp_in_idx == i
 		var cp_out_is_hovered : bool = _hover_cp_out_idx == i
+		if svs.is_curve_closed() and _hover_point_idx == svs.curve.point_count - 1 and i == 0:
+			is_hovered = true
 		if is_hovered:
 			point_pos_txt = "Global point position: (%.3f, %.3f)" % [handle["point_position"].x, handle["point_position"].y]
 		elif cp_in_is_hovered:
@@ -1953,11 +1955,13 @@ func _update_curve_point_position(current_selection : ScalableVectorShape2D, mou
 	undo_redo_transaction[UndoRedoEntry.DOS].append([
 			current_selection, 'set_global_curve_point_position', target_pos, idx,
 			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution(),
-			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
+			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale(),
+			not _curve_under_edit_is_closed
 	])
 	current_selection.set_global_curve_point_position(target_pos, idx,
 			_is_snapped_to_pixel() and not snap_to_5_degrees, _get_snap_resolution(),
-			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale()
+			EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale(),
+			not _curve_under_edit_is_closed
 	)
 
 
@@ -3208,6 +3212,44 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			_on_svs_edit_mode_changed(SVSEditMode.NONE)
 			return true
 
+	if not _is_editing_enabled():
+		return false
+	if not _is_change_pivot_button_active() and not _get_select_mode_button().button_pressed:
+		return false
+	if not is_instance_valid(EditorInterface.get_edited_scene_root()):
+		return false
+
+	if (event is InputEventKey and (event as InputEventKey).keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+			and (event as InputEventKey).pressed
+			and _is_svs_valid(current_selection)):
+		if MultiSelectHandler.selection(current_selection).size() > 0:
+			var delta := Vector2.ZERO
+			match event.keycode:
+				KEY_UP: delta = -Vector2(0.0, _get_nudge().y) if Input.is_key_pressed(KEY_SHIFT) else Vector2.UP
+				KEY_DOWN: delta = Vector2(0.0, _get_nudge().y) if Input.is_key_pressed(KEY_SHIFT) else Vector2.DOWN
+				KEY_LEFT: delta = -Vector2(_get_nudge().x, 0.0) if Input.is_key_pressed(KEY_SHIFT) else Vector2.LEFT
+				KEY_RIGHT: delta = Vector2(_get_nudge().y, 0.0) if Input.is_key_pressed(KEY_SHIFT) else Vector2.RIGHT
+			MultiSelectHandler.move_points_by(current_selection, delta)
+			update_overlays()
+			return true
+		elif Input.is_key_pressed(KEY_SHIFT):
+			var _prev_pos : Vector2 = current_selection.position
+			match event.keycode:
+				KEY_UP:
+					current_selection.global_position.y -= _get_nudge().y
+				KEY_DOWN:
+					current_selection.global_position.y += _get_nudge().y
+				KEY_LEFT:
+					current_selection.global_position.x -= _get_nudge().x
+				KEY_RIGHT:
+					current_selection.global_position.x += _get_nudge().x
+			undo_redo.create_action("Move CanvasItem \"%s\" to %s" % [current_selection.name, Vector2i(current_selection.position)])
+			undo_redo.add_do_property(current_selection, 'position', current_selection.position)
+			undo_redo.add_undo_property(current_selection, 'position', _prev_pos)
+			undo_redo.commit_action(false)
+			return true
+
+
 	if SVSResourceUnlinker.is_unlink_hotkey_pressed(event) and _is_svs_valid(current_selection):
 		SVSResourceUnlinker.make_resources_unique(current_selection)
 		return true
@@ -3225,7 +3267,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 
 	if MoveLayerTool.is_move_forward_pressed(event) and _is_svs_valid(current_selection):
 		MoveLayerTool.move_svs_forward(current_selection)
-
 
 	if _svs_edit_mode == SVSEditMode.MERGE:
 		return _handle_draw_merge_box_input(event)
@@ -3251,14 +3292,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_lmb_is_down_inside_viewport = (event as InputEventMouseButton).pressed
-
-
-	if not _is_editing_enabled():
-		return false
-	if not _is_change_pivot_button_active() and not _get_select_mode_button().button_pressed:
-		return false
-	if not is_instance_valid(EditorInterface.get_edited_scene_root()):
-		return false
 
 	if _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed:
 		var mouse_pos := _svp_mouse_pos(
@@ -3760,6 +3793,12 @@ static func _snap_degrees() -> float:
 	return 45.0
 
 
+static func _get_nudge() -> Vector2:
+	if ProjectSettings.has_setting(SETTING_NAME_NUDGE):
+		return ProjectSettings.get_setting(SETTING_NAME_NUDGE)
+	return Vector2.ONE * 10.0
+
+
 static func _get_default_tolerance_degrees() -> float:
 	if ProjectSettings.has_setting(SETTING_NAME_CURVE_TOLERANCE_DEGREES):
 		return ProjectSettings.get_setting(SETTING_NAME_CURVE_TOLERANCE_DEGREES)
@@ -3831,6 +3870,7 @@ static func _get_brush_fill_in_parent_shape() -> bool:
 	if ProjectSettings.has_setting(SETTING_NAME_BRUSH_FILL_IN_PARENT_SHAPE):
 		return ProjectSettings.get_setting(SETTING_NAME_BRUSH_FILL_IN_PARENT_SHAPE)
 	return false
+
 
 
 static func print_trace() -> void:

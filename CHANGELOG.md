@@ -17,6 +17,8 @@
 - Drag curve handle will snap to a position at a 5° angle relative to its owning point while shift is held
 - Move point(s) will snap to a position at a 5° degree angle relative relative to its current position shift is held
 - Translate points will move point positions with respect to a common origin that is moved at a 5° angle relative to its previous position when shift is held
+- Make moving distance of shape with arrow keys in edit mode while holding shift configurable (Nudge)
+- Move selected points using arrow keys (nudge distance while holding shift)
 
 ### Changed
 
@@ -31,6 +33,8 @@
 - Bugfix: Deformation map stays in tact when adding points
 - Bugfix: Import SVG at runtime works again after building (regression was caused by grease pencil experiment using EditorInterface class)
 - Bugfix: Prevents array out of bounds for svg import with path data attributes H, V, h, and v
+- Bugfix: Prevent slight snapping when move the begin+end point of a closed shape
+- Bugfix: Show closed shape indicator as hint when moving endpoint over startpoint
 
 ## 3.10.2
 
