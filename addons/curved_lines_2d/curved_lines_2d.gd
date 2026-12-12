@@ -903,8 +903,6 @@ func _get_points_in_viewport_area(svs : ScalableVectorShape2D, area : Rect2) -> 
 	return result
 
 
-
-
 func _draw_control_point_handle(viewport_control : Control, svs : ScalableVectorShape2D,
 		handle : Dictionary, prefix : String, is_hovered : bool, self_is_hovered : bool) -> String:
 	if handle[prefix].length():
