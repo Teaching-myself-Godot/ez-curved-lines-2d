@@ -13,6 +13,7 @@ func _ready() -> void:
 	if not EditorInterface.get_selection().selection_changed.is_connected(_on_selection_changed):
 		EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	_on_selection_changed()
+	%RotationSnapSpinSlider.value = CurvedLines2D._snap_degrees()
 	spin_input = _make_number_input("Spin", 0.0, -180.0, 180.0, "°", 1.0, "Local Point Rotation (Spin)", false, false)
 	%SpinContainer.add_child(spin_input)
 	spin_input.value_changed.connect(_on_shape_prop_changed.bind("spin", deg_to_rad))
@@ -201,3 +202,6 @@ func _on_node_scale_input_commit_value() -> void:
 	_on_shape_prop_committed("scale")
 
 
+func _on_rotation_snap_spin_slider_value_changed(value: float) -> void:
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_SNAP_DEGREES, value)
+	ProjectSettings.save()

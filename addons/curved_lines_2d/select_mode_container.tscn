@@ -23,21 +23,25 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HFlowContainer" type="HFlowContainer" parent="ShapeSettingsContainer" unique_id=120906300]
+[node name="VBoxContainer" type="VBoxContainer" parent="ShapeSettingsContainer" unique_id=940650742]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ShapeTypeSettingsContainer" type="VBoxContainer" parent="ShapeSettingsContainer/HFlowContainer" unique_id=457794097]
+[node name="HFlowContainer" type="HFlowContainer" parent="ShapeSettingsContainer/VBoxContainer" unique_id=120906300]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShapeTypeSettingsContainer" type="VBoxContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer" unique_id=457794097]
 unique_name_in_owner = true
 custom_maximum_size = Vector2(400, -1)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="HFlowContainer" type="HFlowContainer" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer" unique_id=1658071120]
+[node name="HFlowContainer" type="HFlowContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer" unique_id=1658071120]
 layout_mode = 2
 
-[node name="OffsetInput" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer" unique_id=311560463 instance=ExtResource("3_s7q4c")]
+[node name="OffsetInput" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer" unique_id=311560463 instance=ExtResource("3_s7q4c")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
@@ -51,7 +55,7 @@ step = 0.5
 allow_greater = true
 allow_lesser = true
 
-[node name="SizeInput" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer" unique_id=98151697 instance=ExtResource("3_s7q4c")]
+[node name="SizeInput" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer" unique_id=98151697 instance=ExtResource("3_s7q4c")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
@@ -65,7 +69,7 @@ step = 0.5
 allow_greater = true
 value = Vector2(1, 1)
 
-[node name="RadiusInput" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer" unique_id=745816487 instance=ExtResource("3_s7q4c")]
+[node name="RadiusInput" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer" unique_id=745816487 instance=ExtResource("3_s7q4c")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
@@ -77,29 +81,29 @@ max_value = 500.0
 step = 0.5
 allow_greater = true
 
-[node name="HFlowContainer2" type="HFlowContainer" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer" unique_id=429711457]
+[node name="HFlowContainer2" type="HFlowContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer" unique_id=429711457]
 layout_mode = 2
 
-[node name="SpinContainer" type="PanelContainer" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer2" unique_id=1724536808]
+[node name="SpinContainer" type="PanelContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer2" unique_id=1724536808]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_2qsp5")
 
-[node name="ConvertToPathButton" type="Button" parent="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer2" unique_id=1989675619]
+[node name="ConvertToPathButton" type="Button" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer2" unique_id=1989675619]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 2
 text = "Convert To Path"
 
-[node name="NodeSettingsContainer" type="VBoxContainer" parent="ShapeSettingsContainer/HFlowContainer" unique_id=1289229615]
+[node name="NodeSettingsContainer" type="VBoxContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer" unique_id=1289229615]
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 
-[node name="HFlowContainer" type="HFlowContainer" parent="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer" unique_id=1404705732]
+[node name="HFlowContainer" type="HFlowContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer" unique_id=1404705732]
 layout_mode = 2
 
-[node name="NodePosInput" parent="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer" unique_id=1309305434 instance=ExtResource("3_s7q4c")]
+[node name="NodePosInput" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer" unique_id=1309305434 instance=ExtResource("3_s7q4c")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
@@ -113,7 +117,7 @@ step = 0.5
 allow_greater = true
 allow_lesser = true
 
-[node name="NodeScaleInput" parent="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer" unique_id=1414872564 instance=ExtResource("3_s7q4c")]
+[node name="NodeScaleInput" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer" unique_id=1414872564 instance=ExtResource("3_s7q4c")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
@@ -127,20 +131,48 @@ allow_greater = true
 allow_lesser = true
 value = Vector2(0.01, 0.01)
 
-[node name="HFlowContainer2" type="HFlowContainer" parent="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer" unique_id=479100086]
+[node name="HFlowContainer2" type="HFlowContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer" unique_id=479100086]
 layout_mode = 2
 
-[node name="NodeRotateInputContainer" type="PanelContainer" parent="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer2" unique_id=1620303996]
+[node name="NodeRotateInputContainer" type="PanelContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer2" unique_id=1620303996]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_2qsp5")
 
-[node name="NodeSkewInputContainer" type="PanelContainer" parent="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer2" unique_id=2145197911]
+[node name="NodeSkewInputContainer" type="PanelContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer2" unique_id=2145197911]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("2_2qsp5")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer" unique_id=280588555]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+
+[node name="NudgeInput" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/VBoxContainer" unique_id=453009964 instance=ExtResource("3_s7q4c")]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 1
+tooltip_text = "Node position"
+label = "Nudge Distance"
+step = 0.01
+exp_edit = true
+allow_greater = true
+allow_lesser = true
+value = Vector2(1, 1)
+
+[node name="RotationSnapSpinSlider" type="EditorSpinSlider" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/VBoxContainer" unique_id=800230804]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(244, -1)
+layout_mode = 2
+min_value = 1.0
+max_value = 90.0
+step = 0.1
+value = 45.0
+allow_greater = true
+label = "Snap"
+suffix = "°"
 
 [node name="CreateEmptyShapeContainer" type="ScrollContainer" parent="." unique_id=1578466445]
 unique_name_in_owner = true
@@ -172,18 +204,20 @@ text = "Create Empty Shape"
 [node name="UseCtrlClickToCreateEmptyShapesCheckBox" type="CheckBox" parent="CreateEmptyShapeContainer/VBoxContainer2" unique_id=632341059]
 unique_name_in_owner = true
 layout_mode = 2
+button_pressed = true
 text = "Use Ctrl + Click to create new empty shapes"
 
-[connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_commit_value"]
-[connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_value_changed"]
-[connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/SizeInput" to="." method="_on_size_input_commit_value"]
-[connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/SizeInput" to="." method="_on_size_input_value_changed"]
-[connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/RadiusInput" to="." method="_on_radius_input_commit_value"]
-[connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/RadiusInput" to="." method="_on_radius_input_value_changed"]
-[connection signal="pressed" from="ShapeSettingsContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer2/ConvertToPathButton" to="." method="_on_convert_to_path_button_pressed"]
-[connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodePosInput" to="." method="_on_node_pos_input_commit_value"]
-[connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodePosInput" to="." method="_on_node_pos_input_value_changed"]
-[connection signal="commit_value" from="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodeScaleInput" to="." method="_on_node_scale_input_commit_value"]
-[connection signal="value_changed" from="ShapeSettingsContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodeScaleInput" to="." method="_on_node_scale_input_value_changed"]
+[connection signal="commit_value" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_commit_value"]
+[connection signal="value_changed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_value_changed"]
+[connection signal="commit_value" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/SizeInput" to="." method="_on_size_input_commit_value"]
+[connection signal="value_changed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/SizeInput" to="." method="_on_size_input_value_changed"]
+[connection signal="commit_value" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/RadiusInput" to="." method="_on_radius_input_commit_value"]
+[connection signal="value_changed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/RadiusInput" to="." method="_on_radius_input_value_changed"]
+[connection signal="pressed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer2/ConvertToPathButton" to="." method="_on_convert_to_path_button_pressed"]
+[connection signal="commit_value" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodePosInput" to="." method="_on_node_pos_input_commit_value"]
+[connection signal="value_changed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodePosInput" to="." method="_on_node_pos_input_value_changed"]
+[connection signal="commit_value" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodeScaleInput" to="." method="_on_node_scale_input_commit_value"]
+[connection signal="value_changed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/NodeSettingsContainer/HFlowContainer/NodeScaleInput" to="." method="_on_node_scale_input_value_changed"]
+[connection signal="value_changed" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/VBoxContainer/RotationSnapSpinSlider" to="." method="_on_rotation_snap_spin_slider_value_changed"]
 [connection signal="pressed" from="CreateEmptyShapeContainer/VBoxContainer2/CreateEmptyShapeButton" to="." method="_on_create_empty_shape_button_pressed"]
 [connection signal="toggled" from="CreateEmptyShapeContainer/VBoxContainer2/UseCtrlClickToCreateEmptyShapesCheckBox" to="." method="_on_use_ctrl_click_to_create_empty_shapes_check_box_toggled"]
