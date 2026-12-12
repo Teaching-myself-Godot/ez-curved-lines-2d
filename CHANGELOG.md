@@ -30,6 +30,7 @@
 - ⚠️ Scale points tool uses Ctrl to scale out from origin in stead of Shift
 - Bugfix: Deformation map stays in tact when adding points
 - Bugfix: Import SVG at runtime works again after building (regression was caused by grease pencil experiment using EditorInterface class)
+- Bugfix: Prevents array out of bounds for svg import with path data attributes H, V, h, and v
 
 ## 3.10.2
 
