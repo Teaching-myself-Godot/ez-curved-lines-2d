@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.11.1.1
+## 3.11.1.2
 
 ### Added
 
@@ -23,6 +23,7 @@
 - ⚠️ Alt + Right Click on the edge of a shape subdivides its curve in stead of Double Click
 - Bugfix: Deformation map stays in tact when adding points
 - Bugfix: Import SVG at runtime works again after building (regression was caused by grease pencil experiment using EditorInterface class)
+- Bugfix: Prevents array out of bounds for svg import with path data attributes H, V, h, and v
 
 ## 3.10.2
 

@@ -4,6 +4,7 @@ class_name SVGImporter extends Object
 # Fraction of a radius for a bezier control point
 const R_TO_CP = 0.5523
 const PLC_EXP = "__PLC_EXP__"
+const PATH_OPERATOR_SYMBOLS : Array[String] = ["m", "M", "v", "V", "h", "H", "l", "L", "c", "C", "s", "S", "a", "A", "q", "Q", "t", "T", "z", "Z"]
 
 const SVG_ROOT_META_NAME := "svg_root"
 const SVG_STYLE_META_NAME := "svg_style"
@@ -551,10 +552,9 @@ func process_svg_path(element:SVGXMLElement, current_node : Node2D, scene_root :
 	var shape_name := get_element_label(element, "Path")
 
 	# NOTICE: replaces comma separators with whitespace for entire d-attribute
-	var str_path := parse_attribute_string(
-				element.get_named_attribute_value("d")).replacen(",", " ")
+	var str_path := parse_attribute_string(element.get_named_attribute_value("d")).replacen(",", " ")
 
-	for symbol in ["m", "M", "v", "V", "h", "H", "l", "L", "c", "C", "s", "S", "a", "A", "q", "Q", "t", "T", "z", "Z"]:
+	for symbol in PATH_OPERATOR_SYMBOLS:
 		str_path = str_path.replace(symbol, " " + symbol + " ")
 	var str_path_array := _parse_raw_svg_numbers(str_path)
 	var string_arrays = []
@@ -597,22 +597,22 @@ func process_svg_path(element:SVGXMLElement, current_node : Node2D, scene_root :
 							cursor_start_is_set = true
 							cursor_start = cursor
 				"v":
-					while string_array[i+1].is_valid_float():
+					while string_array.size() > i + 1 and string_array[i+1].is_valid_float():
 						cursor.y += float(string_array[i+1])
 						curve.add_point(cursor)
 						i += 1
 				"V":
-					while string_array[i+1].is_valid_float():
+					while string_array.size() > i + 1 and string_array[i+1].is_valid_float():
 						cursor.y = float(string_array[i+1])
 						curve.add_point(cursor)
 						i += 1
 				"h":
-					while string_array[i+1].is_valid_float():
+					while string_array.size() > i + 1 and string_array[i+1].is_valid_float():
 						cursor.x += float(string_array[i+1])
 						curve.add_point(cursor)
 						i += 1
 				"H":
-					while string_array[i+1].is_valid_float():
+					while string_array.size() > i + 1 and string_array[i+1].is_valid_float():
 						cursor.x = float(string_array[i+1])
 						curve.add_point(cursor)
 						i += 1
