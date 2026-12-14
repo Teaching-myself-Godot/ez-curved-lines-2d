@@ -1799,7 +1799,7 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 
 			if (not _handle_has_hover(result)) or (_is_ctrl_or_cmd_pressed() and not Input.is_key_pressed(KEY_SHIFT)):
 				if result.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-					if _hover_closest_point_on_curve:
+					if _hover_closest_point_on_curve and _hover_closest_point_on_curve.before_segment < result.curve.point_count:
 						_draw_closest_point_on_curve(viewport_control, result)
 					else:
 						_draw_add_point_hint(viewport_control, result)
