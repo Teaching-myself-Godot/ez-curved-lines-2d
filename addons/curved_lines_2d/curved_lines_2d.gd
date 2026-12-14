@@ -91,7 +91,7 @@ enum SVSEditMode {
 	MERGE, BRUSH, PENCIL, PAINT_BONE,
 	KNIFE, CREATE_ELLIPSE, CREATE_RECT,
 	SET_PIVOT, COLOR_TOOL, WIDTH_CURVE_TOOL,
-	GEOMETRY_TOOL
+	GEOMETRY_TOOL, PEN
 }
 
 const CANCELABLE_MODES : Array[SVSEditMode] = [
@@ -1263,10 +1263,10 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 		mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 	var p := _vp_transform(mouse_pos)
 
-	if (_is_ctrl_or_cmd_pressed() and _hover_point_idx < 0 and
+	if (((_svs_edit_mode != SVSEditMode.PEN and _is_ctrl_or_cmd_pressed()) or (_svs_edit_mode == SVSEditMode.PEN and not _is_ctrl_or_cmd_pressed())) and _hover_point_idx < 0 and
 			svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed()):
 		if _hover_cp_in_idx < 0 and _hover_cp_out_idx < 0:
-			var hint := " - Click to add point here (Ctrl held)"
+			var hint := " - Click to add point here %s" % ("" if _svs_edit_mode == SVSEditMode.PEN else "(Ctrl held)")
 			if Input.is_key_pressed(KEY_SHIFT):
 				var idx := svs.curve.point_count - 1 if _adding_points_at_end else 0
 				var p0 := svs.to_global(svs.curve.get_point_position(idx))
@@ -1279,7 +1279,7 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 				_draw_crosshair(viewport_control, p)
 				hint += "\n - Hold Shift to snap placement direction"
 			_draw_hint(viewport_control, hint)
-
+	## TODO / FIXME -- continue from here
 	elif Input.is_key_pressed(KEY_SHIFT):
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			viewport_control.draw_rect(MultiSelectHandler.selection_area,
@@ -1335,14 +1335,14 @@ func _draw_closest_point_on_curve(viewport_control : Control, svs : ScalableVect
 						hint += "\n- Right Click to subdivide entire curve (Alt held)"
 					else:
 						hint = (
-							"- Double click to add point on the line\n"
+							"- %s to add point on the line\n"
 								if md_p.before_segment < svs.curve.point_count else
 							"\n"
-						)
+						) % ("Click" if _svs_edit_mode == SVSEditMode.PEN else "Double Click")
 						hint += "- Alt + Left Click to add point halfway the line"
 						hint += "\n- Alt + Right Click to subdivide entire curve"
 						if md_p.before_segment < svs.curve.point_count:
-							hint += "\n- Drag to change curve"
+							hint += "\n- %sDrag to change curve" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 							hint += "\n- Right click to convert line segment to arc"
 				else:
 					_draw_add_point_hint(viewport_control, svs)
@@ -1777,11 +1777,14 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 			)
 		):
 			viewport_control.draw_line(_vp_transform(_translate_step_drag_start), _set_5_degree_snap(_vp_transform(_translate_step_drag_start), _vp_transform(_mouse_or_pen_position)), current_selection.shape_hint_color)
-	elif (not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed and _svs_edit_mode == SVSEditMode.NONE) and _create_empty_path_with_ctrl_clidk():
-		if _is_ctrl_or_cmd_pressed():
-			_draw_hint(viewport_control, "- Click to create an Empty Path (Ctrl Held)")
-		else:
-			_draw_hint(viewport_control, "- Press Ctrl + Click to create an Empty Path")
+	elif (not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed):
+		if _svs_edit_mode == SVSEditMode.PEN:
+			_draw_hint(viewport_control, "- Click to create an Empty Path")
+		elif _create_empty_path_with_ctrl_click() and _svs_edit_mode == SVSEditMode.NONE :
+			if _is_ctrl_or_cmd_pressed():
+				_draw_hint(viewport_control, "- Click to create an Empty Path (Ctrl Held)")
+			else:
+				_draw_hint(viewport_control, "- Press Ctrl + Click to create an Empty Path")
 
 	var all_valid_svs_nodes := _find_scalable_vector_shape_2d_nodes().filter(_is_svs_valid)
 	for result : ScalableVectorShape2D in all_valid_svs_nodes:
@@ -3250,7 +3253,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		return _handle_create_primitive_input(event)
 	elif _svs_edit_mode == SVSEditMode.COLOR_TOOL:
 		return false
-	elif (_svs_edit_mode == SVSEditMode.NONE and not _is_svs_valid(current_selection) and event is InputEventMouseButton) and _create_empty_path_with_ctrl_clidk():
+	elif (_svs_edit_mode == SVSEditMode.NONE and not _is_svs_valid(current_selection) and event is InputEventMouseButton) and _create_empty_path_with_ctrl_click():
 		if (event as InputEventMouseButton).is_command_or_control_pressed() and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			var svs := ScalableVectorShape2D.new()
 			svs.curve = Curve2D.new()
@@ -3718,7 +3721,7 @@ static func _add_collision_object_type() -> ScalableVectorShape2D.CollisionObjec
 	return ScalableVectorShape2D.CollisionObjectType.NONE
 
 
-static func _create_empty_path_with_ctrl_clidk() -> bool:
+static func _create_empty_path_with_ctrl_click() -> bool:
 	if ProjectSettings.has_setting(SETTING_NAME_CREATE_EMPTY_PATH_WITH_CTRL_CLICK):
 		return ProjectSettings.get_setting(SETTING_NAME_CREATE_EMPTY_PATH_WITH_CTRL_CLICK)
 	return false

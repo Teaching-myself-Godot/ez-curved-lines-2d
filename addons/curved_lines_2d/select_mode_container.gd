@@ -33,7 +33,7 @@ func _ready() -> void:
 	node_skew_input.value_changed.connect(_on_shape_prop_changed.bind("skew", deg_to_rad))
 	node_skew_input.focus_exited.connect(_on_shape_prop_committed.bind("skew"))
 	node_skew_input.value_focus_exited.connect(_on_shape_prop_committed.bind("skew"))
-	%UseCtrlClickToCreateEmptyShapesCheckBox.button_pressed = CurvedLines2D._create_empty_path_with_ctrl_clidk()
+	%UseCtrlClickToCreateEmptyShapesCheckBox.button_pressed = CurvedLines2D._create_empty_path_with_ctrl_click()
 
 
 func _on_create_empty_shape_button_pressed() -> void:
