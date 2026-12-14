@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.11.1.2
+## 3.11.2
 
 ### Added
 
@@ -13,17 +13,29 @@
 - Drag start- and endpoint over each other to close a curve
 - Add basic drag support for pen devices
 - Create empty shape with one point using Ctrl + Click when a non-ScalableVectorShape2D node is selected
+- Add point will snap to a position at a 5° angle relative to the point it is added after while shift is held
+- Drag curve handle will snap to a position at a 5° angle relative to its owning point while shift is held
+- Move point(s) will snap to a position at a 5° degree angle relative relative to its current position shift is held
+- Translate points will move point positions with respect to a common origin that is moved at a 5° angle relative to its previous position when shift is held
+- Make moving distance of shape with arrow keys in edit mode while holding shift configurable (Nudge)
+- Move selected points using arrow keys (nudge distance while holding shift)
 
 ### Changed
 
+- ⚠️ Shift + Mousewheel to resize shape has been removed, was made redundant by the resize tool (C)
 - ⚠️ Shift + Click to add/remove a point to/from multiple selection in stead of Ctrl + Shift + Click
 - ⚠️ Alt + Drag out from a point to create curve handles in stead of Shift + Drag
 - ⚠️ Alt + Drag to move curve handles mirrored in stead of Shift + Drag
 - ⚠️ Alt + Right Click to set global position of point & handle in stead of Alt + Left Click
 - ⚠️ Alt + Right Click on the edge of a shape subdivides its curve in stead of Double Click
+- ⚠️ Rotate points tool snaps all point which are rotated at 5° degree steps when using Shift in stead of Ctrl
+- ⚠️ Rotate points tool changes origin using Ctrl in stead of Shift
+- ⚠️ Scale points tool uses Ctrl to scale out from origin in stead of Shift
 - Bugfix: Deformation map stays in tact when adding points
 - Bugfix: Import SVG at runtime works again after building (regression was caused by grease pencil experiment using EditorInterface class)
 - Bugfix: Prevents array out of bounds for svg import with path data attributes H, V, h, and v
+- Bugfix: Prevent slight snapping when move the begin+end point of a closed shape
+- Bugfix: Show closed shape indicator as hint when moving endpoint over startpoint
 
 ## 3.10.2
 
