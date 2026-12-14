@@ -22,6 +22,7 @@
 
 ### Changed
 
+- ⚠️ Shift + Mousewheel to resize shape has been removed, was made redundant by the resize tool (C)
 - ⚠️ Shift + Click to add/remove a point to/from multiple selection in stead of Ctrl + Shift + Click
 - ⚠️ Alt + Drag out from a point to create curve handles in stead of Shift + Drag
 - ⚠️ Alt + Drag to move curve handles mirrored in stead of Shift + Drag

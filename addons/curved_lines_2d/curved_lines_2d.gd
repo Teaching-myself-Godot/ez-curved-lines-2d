@@ -1298,14 +1298,12 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 					if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH else
 				""
 			)
-			_draw_hint(viewport_control, hint + "- Use mousewheel to resize shape (Shift held)")
 	elif _hover_closest_point_on_gradient == Vector2.INF:
 		var hint := ""
 		if not svs.is_curve_closed():
 			hint = "- Hold Ctrl to add points to selected shape (or Cmd for mac)\n"
 		if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 			hint += "- Use Shift + Drag to select multiple points / controls\n"
-		hint += "- Hold Shift to resize shape with mousewheel"
 		_draw_hint(viewport_control, hint)
 
 
@@ -2201,32 +2199,6 @@ func _set_shape_origin(current_selection : ScalableVectorShape2D, mouse_pos : Ve
 	undo_redo.add_do_method(current_selection, 'set_origin', mouse_pos)
 	undo_redo.add_undo_method(current_selection, 'set_origin', current_selection.global_position)
 	undo_redo.commit_action()
-
-
-func _resize_shape(svs : ScalableVectorShape2D, s : float) -> void:
-	if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-		if not in_undo_redo_transaction:
-			_start_undo_redo_transaction("Resize shape %s" % str(svs))
-			undo_redo_transaction[UndoRedoEntry.UNDOS].append([
-					svs, 'replace_curve_points', svs.curve.duplicate()])
-
-		undo_redo_transaction[UndoRedoEntry.DOS] = []
-		for idx in range(svs.curve.point_count):
-			svs.curve.set_point_position(idx, svs.curve.get_point_position(idx) * s)
-			svs.curve.set_point_in(idx, svs.curve.get_point_in(idx) * s)
-			svs.curve.set_point_out(idx, svs.curve.get_point_out(idx) * s)
-			undo_redo_transaction[UndoRedoEntry.DOS].append([svs.curve,
-					'set_point_position', idx, svs.curve.get_point_position(idx) * s])
-			undo_redo_transaction[UndoRedoEntry.DOS].append([svs.curve,
-					'set_point_in', idx, svs.curve.get_point_in(idx) * s])
-			undo_redo_transaction[UndoRedoEntry.DOS].append([svs.curve,
-					'set_point_out', idx, svs.curve.get_point_out(idx) * s])
-	else:
-		if not in_undo_redo_transaction:
-			_start_undo_redo_transaction("Resize shape %s" % str(svs))
-			undo_redo_transaction[UndoRedoEntry.UNDO_PROPS] = [[svs, 'size', svs.size]]
-		undo_redo_transaction[UndoRedoEntry.DO_PROPS] = [[svs, 'size', svs.size * s]]
-		svs.size *= s
 
 
 func _remove_point_from_curve(current_selection : ScalableVectorShape2D, idx : int) -> void:
@@ -3467,15 +3439,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_remove_arc(current_selection, cp_md.before_segment - 1)
 				else:
 					_create_arc(current_selection, cp_md.before_segment - 1)
-			return true
-
-	if (event is InputEventMouseButton and Input.is_key_pressed(KEY_SHIFT) and
-			event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]):
-		if _is_svs_valid(current_selection):
-			if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				_resize_shape(current_selection, 0.99)
-			else:
-				_resize_shape(current_selection, 1.01)
 			return true
 
 	if event is InputEventMouseMotion:
