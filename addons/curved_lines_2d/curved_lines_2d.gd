@@ -1323,7 +1323,7 @@ func _draw_closest_point_on_curve(viewport_control : Control, svs : ScalableVect
 			viewport_control.draw_polyline(arc_points, Color.RED, 3.0, true)
 			hint = "- Left click to open arc settings"
 			hint += "\n- Right click to remove arc (straighten this line segment)"
-		else:
+		elif md_p.before_segment < svs.curve.point_count:
 			if Input.is_key_pressed(KEY_ALT):
 				_draw_crosshair(viewport_control, _vp_transform(svs.to_global(svs.get_curve_segment_halfway_point(md_p.before_segment)) * mul), 3.0, 8, Color.ANTIQUE_WHITE, 2)
 			else:
