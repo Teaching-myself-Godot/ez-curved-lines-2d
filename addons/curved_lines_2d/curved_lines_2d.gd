@@ -3226,7 +3226,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				KEY_UP: delta = -Vector2(0.0, _get_nudge().y) if Input.is_key_pressed(KEY_SHIFT) else Vector2.UP
 				KEY_DOWN: delta = Vector2(0.0, _get_nudge().y) if Input.is_key_pressed(KEY_SHIFT) else Vector2.DOWN
 				KEY_LEFT: delta = -Vector2(_get_nudge().x, 0.0) if Input.is_key_pressed(KEY_SHIFT) else Vector2.LEFT
-				KEY_RIGHT: delta = Vector2(_get_nudge().y, 0.0) if Input.is_key_pressed(KEY_SHIFT) else Vector2.RIGHT
+				KEY_RIGHT: delta = Vector2(_get_nudge().x, 0.0) if Input.is_key_pressed(KEY_SHIFT) else Vector2.RIGHT
 			MultiSelectHandler.move_points_by(current_selection, delta)
 			update_overlays()
 			return true
