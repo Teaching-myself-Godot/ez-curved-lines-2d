@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.11.2
+## 3.11.3
 
 ### Added
 
@@ -36,6 +36,7 @@
 - Bugfix: Prevents array out of bounds for svg import with path data attributes H, V, h, and v
 - Bugfix: Prevent slight snapping when move the begin+end point of a closed shape
 - Bugfix: Show closed shape indicator as hint when moving endpoint over startpoint
+- Bugfix: Removed drawing hint on invisible closing segment of open curve
 
 ## 3.10.2
 
