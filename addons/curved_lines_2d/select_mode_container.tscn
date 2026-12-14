@@ -122,7 +122,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 1
-tooltip_text = "Node position"
+tooltip_text = "Node scale"
 label = "Node Scale"
 max_value = 10.0
 step = 0.01
@@ -155,22 +155,27 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 1
-tooltip_text = "Node position"
+tooltip_text = "Nudge amount while using shift+arrow keys:
+- to move entire shape
+- to move selected points"
 label = "Nudge Distance"
 step = 0.01
 exp_edit = true
 allow_greater = true
 allow_lesser = true
-value = Vector2(1, 1)
+value = Vector2(25, 100)
 
 [node name="RotationSnapSpinSlider" type="EditorSpinSlider" parent="ShapeSettingsContainer/VBoxContainer/HFlowContainer/VBoxContainer" unique_id=800230804]
 unique_name_in_owner = true
 custom_maximum_size = Vector2(244, -1)
 layout_mode = 2
+tooltip_text = "Snap to degrees while holding Shift when:
+- Using Rotate Points tool (X)
+- Moving points"
 min_value = 1.0
 max_value = 90.0
 step = 0.1
-value = 90.0
+value = 45.0
 allow_greater = true
 label = "Snap"
 suffix = "°"
@@ -205,6 +210,7 @@ text = "Create Empty Shape"
 [node name="UseCtrlClickToCreateEmptyShapesCheckBox" type="CheckBox" parent="CreateEmptyShapeContainer/VBoxContainer2" unique_id=632341059]
 unique_name_in_owner = true
 layout_mode = 2
+button_pressed = true
 text = "Use Ctrl + Click to create new empty shapes"
 
 [connection signal="commit_value" from="ShapeSettingsContainer/VBoxContainer/HFlowContainer/ShapeTypeSettingsContainer/HFlowContainer/OffsetInput" to="." method="_on_offset_input_commit_value"]
