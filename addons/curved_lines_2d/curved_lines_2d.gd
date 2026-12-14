@@ -1046,7 +1046,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 				point_txt = str(i) + handle['is_closed']
 				point_hint_pos = handle['point_position']
 			if _hover_point_idx in MultiSelectHandler.selection(svs):
-				hint_txt = " - Drag to move selected points"
+				hint_txt = " - %sDrag to move selected points" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 				hint_txt += "\n - Alt + Shift + Click to remove point from selection (%d point%s selected)" % [
 					MultiSelectHandler.get_point_count(svs),
 					"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
@@ -1065,14 +1065,14 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 					else:
 						hint_txt += " - Drag to move point"
 				if svs.is_curve_closed():
-					hint_txt += "\n - Double click to break loop"
+					hint_txt += "\n - %sDouble click to break loop" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					hint_txt += "\n - Right click to delete"
 					if not svs.is_curve_closed() and (
 						(i == 0 and handles.size() > 2) or
 						(i == handles.size() - 1 and i > 1)
 					):
-						hint_txt += "\n - Double click to close loop"
+						hint_txt += "\n - %sDouble click to close loop" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					if Input.is_key_pressed(KEY_ALT):
@@ -1080,7 +1080,8 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 					else:
 						hint_txt += "\n - Hold Alt + Drag to create mirrored curve handles"
 					hint_txt += (
-						"\n - Shift + Click to %s point %s multiple point select" % [
+						"\n - %sShift + Click to %s point %s multiple point select" % [
+						"Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "",
 						"remove" if _hover_point_idx in MultiSelectHandler.selection(svs) else "add",
 						"from" if _hover_point_idx in MultiSelectHandler.selection(svs) else "to"
 					])
@@ -1263,7 +1264,9 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 		mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 	var p := _vp_transform(mouse_pos)
 
-	if (((_svs_edit_mode != SVSEditMode.PEN and _is_ctrl_or_cmd_pressed()) or (_svs_edit_mode == SVSEditMode.PEN and not _is_ctrl_or_cmd_pressed())) and _hover_point_idx < 0 and
+	if (((_svs_edit_mode != SVSEditMode.PEN and _is_ctrl_or_cmd_pressed()) or
+				(_svs_edit_mode == SVSEditMode.PEN and not _is_ctrl_or_cmd_pressed()))
+				and _hover_point_idx < 0 and
 			svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and not svs.is_curve_closed()):
 		if _hover_cp_in_idx < 0 and _hover_cp_out_idx < 0:
 			var hint := " - Click to add point here %s" % ("" if _svs_edit_mode == SVSEditMode.PEN else "(Ctrl held)")
@@ -1279,28 +1282,37 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 				_draw_crosshair(viewport_control, p)
 				hint += "\n - Hold Shift to snap placement direction"
 			_draw_hint(viewport_control, hint)
-	## TODO / FIXME -- continue from here
-	elif Input.is_key_pressed(KEY_SHIFT):
+	elif ((_svs_edit_mode != SVSEditMode.PEN and Input.is_key_pressed(KEY_SHIFT)) or
+				_svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed() and Input.is_key_pressed(KEY_SHIFT)):
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			viewport_control.draw_rect(MultiSelectHandler.selection_area,
 					Color.RED if Input.is_key_pressed(KEY_ALT) else Color.WHITE, false)
-			_draw_hint(viewport_control, "- Dragging to %sselect multiple points (%sShift held%s)\n- %d point%s selected" % [
+			_draw_hint(viewport_control, "- Dragging to %sselect multiple points (%s%sShift held%s)\n- %d point%s selected" % [
 					"de" if Input.is_key_pressed(KEY_ALT) else "",
+					"Ctrl + " if _is_ctrl_or_cmd_pressed() else "",
 					"Alt + " if Input.is_key_pressed(KEY_ALT) else "",
 					"" if Input.is_key_pressed(KEY_ALT) else " - hold Alt to deselect)",
 					MultiSelectHandler.get_point_count(svs),
 					"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
 			])
 		else:
-			var hint := (
+			_draw_hint(viewport_control,
 				"- Drag to %sselect multiple points (%sShift Held%s)\n" %
-						(["de", "Alt + ", ""] if Input.is_key_pressed(KEY_ALT) else ["", "", " - hold Alt to deselect"])
+						([
+							"de",
+							("Ctrl + Alt + " if _is_ctrl_or_cmd_pressed() else "Alt + "),
+							""
+						] if Input.is_key_pressed(KEY_ALT) else [
+							"",
+							("Ctrl + " if _is_ctrl_or_cmd_pressed() else ""),
+							" - hold Alt to deselect"
+						])
 					if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH else
 				""
 			)
 	elif _hover_closest_point_on_gradient == Vector2.INF:
 		var hint := ""
-		if not svs.is_curve_closed():
+		if not svs.is_curve_closed() and not _svs_edit_mode == SVSEditMode.PEN:
 			hint = "- Hold Ctrl to add points to selected shape (or Cmd for mac)\n"
 		if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 			hint += "- Use Shift + Drag to select multiple points / controls\n"
