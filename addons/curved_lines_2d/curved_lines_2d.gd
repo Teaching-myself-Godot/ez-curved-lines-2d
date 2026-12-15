@@ -499,6 +499,16 @@ func _copy_prop(src : ScalableVectorShape2D, prop_name : String, default : Varia
 	return default
 
 
+func _create_empty_path() -> void:
+	var svs := ScalableVectorShape2D.new()
+	svs.curve = Curve2D.new()
+	svs.curve.add_point(Vector2.ZERO)
+	_hover_point_idx = 0
+	_create_shape(svs, EditorInterface.get_edited_scene_root(), "Path", true)
+	svs.global_position = _mouse_or_pen_position
+
+
+
 func _create_shape(new_shape : ScalableVectorShape2D, scene_root : Node, node_name : String,
 		force_no_realign := false,
 		parent : Node = null, src : ScalableVectorShape2D = null) -> void:
@@ -3280,15 +3290,22 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		return _handle_create_primitive_input(event)
 	elif _svs_edit_mode == SVSEditMode.COLOR_TOOL:
 		return false
-	elif (_svs_edit_mode == SVSEditMode.NONE and not _is_svs_valid(current_selection) and event is InputEventMouseButton) and _create_empty_path_with_ctrl_click():
-		if (event as InputEventMouseButton).is_command_or_control_pressed() and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			var svs := ScalableVectorShape2D.new()
-			svs.curve = Curve2D.new()
-			svs.curve.add_point(Vector2.ZERO)
-			_hover_point_idx = 0
-			_create_shape(svs, EditorInterface.get_edited_scene_root(), "Path", true)
-			svs.global_position = _mouse_or_pen_position
+	elif (
+			event is InputEventMouseButton
+			and (event as InputEventMouseButton).pressed
+			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+			and not _is_svs_valid(current_selection)
+			and ((
+				_svs_edit_mode == SVSEditMode.NONE
+				and _create_empty_path_with_ctrl_click()
+				and (event as InputEventMouseButton).is_command_or_control_pressed()
+			) or (
+				_svs_edit_mode == SVSEditMode.PEN
+			))
+	):
+			_create_empty_path()
 			return true
+
 
 	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		_lmb_is_down_inside_viewport = (event as InputEventMouseButton).pressed
