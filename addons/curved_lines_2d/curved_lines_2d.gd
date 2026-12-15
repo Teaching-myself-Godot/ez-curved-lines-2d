@@ -99,12 +99,16 @@ const CANCELABLE_MODES : Array[SVSEditMode] = [
 	SVSEditMode.MERGE, SVSEditMode.BRUSH, SVSEditMode.PENCIL,
 	SVSEditMode.PAINT_BONE, SVSEditMode.KNIFE,
 	SVSEditMode.CREATE_ELLIPSE, SVSEditMode.CREATE_RECT,
-	SVSEditMode.SET_PIVOT
+	SVSEditMode.SET_PIVOT, SVSEditMode.PEN
 ]
 
 const DRAW_MODES : Array[SVSEditMode] = [
 	SVSEditMode.BRUSH, SVSEditMode.PENCIL, SVSEditMode.KNIFE,
 	SVSEditMode.CREATE_ELLIPSE, SVSEditMode.CREATE_RECT
+]
+
+const CROSS_HAIR_MODES : Array[SVSEditMode] = DRAW_MODES + [
+	SVSEditMode.PEN, SVSEditMode.SCALE, SVSEditMode.ROTATE
 ]
 
 var plugin : Line2DGeneratorInspectorPlugin
@@ -3204,6 +3208,11 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if not is_instance_valid(EditorInterface.get_edited_scene_root()):
 		return false
 
+	if _svs_edit_mode in CROSS_HAIR_MODES:
+		_find_canvas_item_editor_control().mouse_default_cursor_shape = Control.CURSOR_CROSS
+	else:
+		_find_canvas_item_editor_control().mouse_default_cursor_shape = Control.CURSOR_ARROW
+
 	if (event is InputEventKey and (event as InputEventKey).keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 			and (event as InputEventKey).pressed
 			and _is_svs_valid(current_selection)):
@@ -3322,17 +3331,17 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			update_overlays()
 			return true
 		if MultiSelectHandler.is_selecting_by_click(event, current_selection,
-				_handle_has_hover(current_selection), _hover_point_idx):
+				_handle_has_hover(current_selection), _hover_point_idx, _svs_edit_mode):
 			var pt_idx := MultiSelectHandler.handle_selecting_by_click(event, current_selection,
-					_handle_has_hover(current_selection), _hover_point_idx)
+					_handle_has_hover(current_selection), _hover_point_idx, _svs_edit_mode)
 			if not current_selection.is_curve_closed():
 				_adding_points_at_end = pt_idx != 0
 			return true
 		if MultiSelectHandler.is_selecting_by_drag(event, current_selection,
-				_handle_has_hover(current_selection), _hover_point_idx):
+				_handle_has_hover(current_selection), _hover_point_idx, _svs_edit_mode):
 			MultiSelectHandler.handle_selecting_by_drag(event, current_selection,
 					_handle_has_hover(current_selection), _hover_point_idx,
-					_get_points_in_viewport_area
+					_get_points_in_viewport_area, _svs_edit_mode
 			)
 			if Input.is_key_pressed(KEY_SHIFT):
 				_set_handle_hover(mouse_pos, current_selection)
@@ -3378,7 +3387,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						and (_hover_point_idx == 0 or _hover_point_idx == current_selection.curve.point_count - 1)):
 					_toggle_loop_if_applies(current_selection, 0)
 				return true
-			elif _is_svs_valid(current_selection) and _is_ctrl_or_cmd_pressed():
+			elif _is_svs_valid(current_selection) and (_is_ctrl_or_cmd_pressed() or _svs_edit_mode == SVSEditMode.PEN):
 				var idx : int = current_selection.curve.point_count - 1 if _adding_points_at_end else 0
 				var snap_to_5_degrees = Input.is_key_pressed(KEY_SHIFT)
 				var target_pos = _set_5_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_5_degrees else mouse_pos
