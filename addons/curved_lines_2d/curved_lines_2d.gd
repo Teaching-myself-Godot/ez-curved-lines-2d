@@ -1051,10 +1051,16 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 				point_hint_pos = handle['point_position']
 			if _hover_point_idx in MultiSelectHandler.selection(svs):
 				hint_txt = " - %sDrag to move selected points" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
-				hint_txt += "\n - Alt + Shift + Click to remove point from selection (%d point%s selected)" % [
-					MultiSelectHandler.get_point_count(svs),
-					"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
-				]
+				if _svs_edit_mode == SVSEditMode.PEN:
+					hint_txt += "\n - Ctrl + Shift + Click to remove point from selection (%d point%s selected)" % [
+						MultiSelectHandler.get_point_count(svs),
+						"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
+					]
+				else:
+					hint_txt += "\n - Alt + Shift + Click to remove point from selection (%d point%s selected)" % [
+						MultiSelectHandler.get_point_count(svs),
+						"" if MultiSelectHandler.get_point_count(svs) == 1 else "s"
+					]
 			else:
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 					hint_txt += " - Drag to resize rectange\n - Hold Ctrl to resize out from the offset position"
@@ -1067,7 +1073,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 						else:
 							hint_txt += " - Moving point (Hold Shift to snap direction)"
 					else:
-						hint_txt += " - Drag to move point"
+						hint_txt += " - %sDrag to move point" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 				if svs.is_curve_closed():
 					hint_txt += "\n - %sDouble click to break loop" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
@@ -3325,7 +3331,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				_svp_mouse_pos(
 					_mouse_or_pen_position, current_selection
 				), _is_snapped_to_pixel(), _get_snap_resolution(),
-				_set_5_degree_snap
+				_set_5_degree_snap, _svs_edit_mode
 		):
 			_translate_step_drag_start = MultiSelectHandler._move_drag_start
 			update_overlays()
@@ -3495,7 +3501,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					if current_selection.shape_type != ScalableVectorShape2D.ShapeType.PATH:
 						# [RESIZE PRIMITIVE SHAPE]
 						_update_rect_dimensions(current_selection, mouse_pos)
-					elif _is_ctrl_or_cmd_pressed():
+					elif _is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN:
 						# [DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 						_hover_point_idx = -1
 						if pt_idx == 0 and current_selection.curve.point_count > 1:
@@ -3505,7 +3511,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 							_hover_cp_out_idx = pt_idx
 							_update_curve_cp_out_position(current_selection, mouse_pos, pt_idx, not Input.is_key_pressed(KEY_ALT))
 						# [/ DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
-					elif Input.is_key_pressed(KEY_ALT):
+					elif Input.is_key_pressed(KEY_ALT) :
 						# [DRAG OUT FRESH CURVE HANDLES]
 						_hover_point_idx = -1
 						_hover_cp_out_idx = pt_idx
@@ -3513,7 +3519,11 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						# [/DRAG OUT FRESH CURVE HANDLES]
 					else:
 						# [MOVE POINT]
-						_update_curve_point_position(current_selection, mouse_pos, pt_idx)
+						if _svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed():
+							_update_curve_point_position(current_selection, mouse_pos, pt_idx)
+						elif _svs_edit_mode != SVSEditMode.PEN:
+							_update_curve_point_position(current_selection, mouse_pos, pt_idx)
+						# [MOVE POINT]
 				elif _hover_cp_in_idx > -1:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "rx", !Input.is_key_pressed(KEY_SHIFT))
