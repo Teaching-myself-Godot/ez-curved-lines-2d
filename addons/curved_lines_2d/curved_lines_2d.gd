@@ -152,6 +152,7 @@ var _lmb_is_down_inside_viewport := false
 var _hover_point_idx : int = -1
 var _hover_cp_in_idx : int = -1
 var _hover_cp_out_idx : int = -1
+var _drug_out_fresh_handle := false
 var _hover_closest_point_on_curve : ClosestPointOnCurveMeta = null
 var _hover_gradient_from := false
 var _hover_gradient_to := false
@@ -1206,11 +1207,9 @@ func _set_handle_hover(g_mouse_pos : Vector2, svs : ScalableVectorShape2D) -> vo
 		if mouse_pos.distance_to(_vp_transform(handle['point_position'])) < 10:
 			_hover_point_idx = i
 		elif mouse_pos.distance_to(_vp_transform(handle['in_position'])) < 10:
-			if (_svs_edit_mode == SVSEditMode.PEN and _is_alt_xor_ctrl_held()) or _svs_edit_mode != SVSEditMode.PEN:
-				_hover_cp_in_idx = i
+			_hover_cp_in_idx = i
 		elif mouse_pos.distance_to(_vp_transform(handle['out_position'])) < 10:
-			if (_svs_edit_mode == SVSEditMode.PEN and _is_alt_xor_ctrl_held()) or _svs_edit_mode != SVSEditMode.PEN:
-				_hover_cp_out_idx = i
+			_hover_cp_out_idx = i
 	if not gradient_handles.is_empty() and not _handle_has_hover(svs):
 		var stop_idx = gradient_handles['stop_positions'].find_custom(func(p):
 					return mouse_pos.distance_to(_vp_transform(p)) < 6)
@@ -3206,18 +3205,13 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			and event.button_index == MOUSE_BUTTON_LEFT
 			and not event.is_pressed()):
 		_commit_undo_redo_transaction()
+		_drug_out_fresh_handle = false
 		return true
 
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if (event is InputEventKey and (event as InputEventKey).keycode == KEY_Q):
 		scalable_vector_shapes_2d_dock.create_tab._unhandled_input(event)
 	if (
-			event is InputEventMouseButton and
-			(event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT
-			and not (event as InputEventMouseButton).is_command_or_control_pressed()
-			and not (event as InputEventMouseButton).alt_pressed
-			and not (event as InputEventMouseButton).shift_pressed
-	) or (
 			event is InputEventKey and
 			(event as InputEventKey).keycode == KEY_ESCAPE and
 			(event as InputEventKey).pressed
@@ -3470,10 +3464,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			)
 			return true
 		elif _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and (
-					(_svs_edit_mode != SVSEditMode.PEN and not _is_ctrl_or_cmd_pressed()) or
-					(_svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed())
-			):
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _is_ctrl_or_cmd_pressed():
 				if _hover_point_idx > -1 and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					_remove_point_from_curve(current_selection, _hover_point_idx)
 				elif _hover_cp_in_idx > -1:
@@ -3536,6 +3527,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						(_svs_edit_mode == SVSEditMode.PEN)):
 						# [DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 						_hover_point_idx = -1
+						_drug_out_fresh_handle = true
 						if pt_idx == 0 and current_selection.curve.point_count > 1:
 							_hover_cp_in_idx = 0
 							_update_curve_cp_in_position(current_selection, mouse_pos, 0, not Input.is_key_pressed(KEY_ALT))
@@ -3561,7 +3553,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						_update_rect_corner_radius(current_selection, mouse_pos, "rx", !Input.is_key_pressed(KEY_SHIFT))
 					else:
 						if _svs_edit_mode == SVSEditMode.PEN:
-							_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, not _is_ctrl_or_cmd_pressed())
+							_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, (not _is_ctrl_or_cmd_pressed() and not (_drug_out_fresh_handle and Input.is_key_pressed(KEY_ALT))))
 						else:
 							_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, _is_alt_xor_ctrl_held())
 				elif _hover_cp_out_idx > -1:
@@ -3569,7 +3561,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						_update_rect_corner_radius(current_selection, mouse_pos, "ry", !Input.is_key_pressed(KEY_SHIFT))
 					else:
 						if _svs_edit_mode == SVSEditMode.PEN:
-							_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, not _is_ctrl_or_cmd_pressed())
+							_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, (not _is_ctrl_or_cmd_pressed() and not (_drug_out_fresh_handle and Input.is_key_pressed(KEY_ALT))))
 						else:
 							_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, _is_alt_xor_ctrl_held())
 				elif _hover_gradient_from:
