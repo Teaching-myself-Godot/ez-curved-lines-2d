@@ -1206,9 +1206,11 @@ func _set_handle_hover(g_mouse_pos : Vector2, svs : ScalableVectorShape2D) -> vo
 		if mouse_pos.distance_to(_vp_transform(handle['point_position'])) < 10:
 			_hover_point_idx = i
 		elif mouse_pos.distance_to(_vp_transform(handle['in_position'])) < 10:
-			_hover_cp_in_idx = i
+			if (_svs_edit_mode == SVSEditMode.PEN and _is_alt_xor_ctrl_held()) or _svs_edit_mode != SVSEditMode.PEN:
+				_hover_cp_in_idx = i
 		elif mouse_pos.distance_to(_vp_transform(handle['out_position'])) < 10:
-			_hover_cp_out_idx = i
+			if (_svs_edit_mode == SVSEditMode.PEN and _is_alt_xor_ctrl_held()) or _svs_edit_mode != SVSEditMode.PEN:
+				_hover_cp_out_idx = i
 	if not gradient_handles.is_empty() and not _handle_has_hover(svs):
 		var stop_idx = gradient_handles['stop_positions'].find_custom(func(p):
 					return mouse_pos.distance_to(_vp_transform(p)) < 6)
@@ -3212,10 +3214,18 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if (
 			event is InputEventMouseButton and
 			(event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT
+			and not (event as InputEventMouseButton).is_command_or_control_pressed()
+			and not (event as InputEventMouseButton).alt_pressed
+			and not (event as InputEventMouseButton).shift_pressed
+	) or (
+			event is InputEventKey and
+			(event as InputEventKey).keycode == KEY_ESCAPE and
+			(event as InputEventKey).pressed
 	):
 		if _svs_edit_mode in CANCELABLE_MODES:
 			_on_svs_edit_mode_changed(SVSEditMode.NONE)
 			return true
+
 
 	if not _is_editing_enabled():
 		return false
@@ -3460,7 +3470,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			)
 			return true
 		elif _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _is_ctrl_or_cmd_pressed():
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and (
+					(_svs_edit_mode != SVSEditMode.PEN and not _is_ctrl_or_cmd_pressed()) or
+					(_svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed())
+			):
 				if _hover_point_idx > -1 and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					_remove_point_from_curve(current_selection, _hover_point_idx)
 				elif _hover_cp_in_idx > -1:
@@ -3518,7 +3531,9 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					if current_selection.shape_type != ScalableVectorShape2D.ShapeType.PATH:
 						# [RESIZE PRIMITIVE SHAPE]
 						_update_rect_dimensions(current_selection, mouse_pos)
-					elif _is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN:
+					elif ((_is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN)
+							or
+						(_svs_edit_mode == SVSEditMode.PEN)):
 						# [DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 						_hover_point_idx = -1
 						if pt_idx == 0 and current_selection.curve.point_count > 1:
@@ -3545,12 +3560,18 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "rx", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, _is_alt_xor_ctrl_held())
+						if _svs_edit_mode == SVSEditMode.PEN:
+							_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, not _is_ctrl_or_cmd_pressed())
+						else:
+							_update_curve_cp_in_position(current_selection, mouse_pos, _hover_cp_in_idx, _is_alt_xor_ctrl_held())
 				elif _hover_cp_out_idx > -1:
 					if current_selection.shape_type == ScalableVectorShape2D.ShapeType.RECT:
 						_update_rect_corner_radius(current_selection, mouse_pos, "ry", !Input.is_key_pressed(KEY_SHIFT))
 					else:
-						_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, _is_alt_xor_ctrl_held())
+						if _svs_edit_mode == SVSEditMode.PEN:
+							_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, not _is_ctrl_or_cmd_pressed())
+						else:
+							_update_curve_cp_out_position(current_selection, mouse_pos, _hover_cp_out_idx, _is_alt_xor_ctrl_held())
 				elif _hover_gradient_from:
 					_update_gradient_from_position(current_selection, mouse_pos)
 				elif _hover_gradient_to:
