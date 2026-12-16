@@ -3407,7 +3407,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				_set_shape_origin(current_selection, mouse_pos)
 				return true
 		else:
-			if _is_ctrl_or_cmd_pressed() and _svs_edit_mode == SVSEditMode.PEN and _hover_point_idx > -1 and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
+			if (not _is_ctrl_or_cmd_pressed()) and _svs_edit_mode == SVSEditMode.PEN and _hover_point_idx > -1 and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
 				_adding_points_at_end = _hover_point_idx != 0
 				return true
 			if _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
