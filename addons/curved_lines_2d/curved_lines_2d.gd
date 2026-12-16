@@ -1091,7 +1091,7 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 				if svs.is_curve_closed():
 					hint_txt += "\n - %sDouble click to break loop" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 				elif svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-					hint_txt += "\n - Right click to delete"
+					hint_txt += "\n - %sRight click to delete" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
 					if not svs.is_curve_closed() and (
 						(i == 0 and handles.size() > 2) or
 						(i == handles.size() - 1 and i > 1)
@@ -1210,9 +1210,11 @@ func _set_handle_hover(g_mouse_pos : Vector2, svs : ScalableVectorShape2D) -> vo
 		if mouse_pos.distance_to(_vp_transform(handle['point_position'])) < 10:
 			_hover_point_idx = i
 		elif mouse_pos.distance_to(_vp_transform(handle['in_position'])) < 10:
-			_hover_cp_in_idx = i
+			if (_svs_edit_mode == SVSEditMode.PEN and (_is_ctrl_or_cmd_pressed() or Input.is_key_pressed(KEY_ALT))) or _svs_edit_mode != SVSEditMode.PEN:
+				_hover_cp_in_idx = i
 		elif mouse_pos.distance_to(_vp_transform(handle['out_position'])) < 10:
-			_hover_cp_out_idx = i
+			if (_svs_edit_mode == SVSEditMode.PEN and (_is_ctrl_or_cmd_pressed() or Input.is_key_pressed(KEY_ALT))) or _svs_edit_mode != SVSEditMode.PEN:
+				_hover_cp_out_idx = i
 	if not gradient_handles.is_empty() and not _handle_has_hover(svs):
 		var stop_idx = gradient_handles['stop_positions'].find_custom(func(p):
 					return mouse_pos.distance_to(_vp_transform(p)) < 6)
@@ -1230,7 +1232,7 @@ func _set_handle_hover(g_mouse_pos : Vector2, svs : ScalableVectorShape2D) -> vo
 				_hover_closest_point_on_gradient = p
 
 	var closest_point_on_curve := svs.get_closest_point_on_curve(g_mouse_pos)
-	if _vp_transform(g_mouse_pos).distance_to(_vp_transform(closest_point_on_curve.point_position)) < 15:
+	if _vp_transform(g_mouse_pos).distance_to(_vp_transform(closest_point_on_curve.point_position)) < 15 and not _handle_has_hover(svs):
 		_hover_closest_point_on_curve = closest_point_on_curve
 
 
@@ -3484,7 +3486,11 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			)
 			return true
 		elif _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _is_ctrl_or_cmd_pressed():
+
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and (
+				(_svs_edit_mode != SVSEditMode.PEN and not _is_ctrl_or_cmd_pressed()) or
+				(_svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed())
+			):
 				if _hover_point_idx > -1 and current_selection.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					_remove_point_from_curve(current_selection, _hover_point_idx)
 				elif _hover_cp_in_idx > -1:
