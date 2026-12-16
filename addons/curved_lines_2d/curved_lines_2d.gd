@@ -1305,6 +1305,8 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 				_draw_add_point_hint_line(viewport_control, svs, p)
 				_draw_crosshair(viewport_control, p)
 				hint += "\n - Hold Shift to snap placement direction"
+			if _svs_edit_mode == SVSEditMode.PEN:
+				hint += "\n - Ctrl + Shift + Drag to select multiple points"
 			_draw_hint(viewport_control, hint)
 	elif ((_svs_edit_mode != SVSEditMode.PEN and Input.is_key_pressed(KEY_SHIFT)) or
 				_svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed() and Input.is_key_pressed(KEY_SHIFT)):
@@ -1334,12 +1336,12 @@ func _draw_add_point_hint(viewport_control : Control, svs : ScalableVectorShape2
 					if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH else
 				""
 			)
-	elif _hover_closest_point_on_gradient == Vector2.INF:
+	elif not _handle_has_hover(svs):
 		var hint := ""
 		if not svs.is_curve_closed() and not _svs_edit_mode == SVSEditMode.PEN:
 			hint = "- Hold Ctrl to add points to selected shape (or Cmd for mac)\n"
 		if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-			hint += "- Use %sShift + Drag to select multiple points\n" % ("Ctrl + " if _svs_edit_mode ==  SVSEditMode.PEN else "")
+			hint += "- Use Shift + Drag to select multiple points%s\n" % (" (Ctrl held)" if _svs_edit_mode ==  SVSEditMode.PEN and _is_ctrl_or_cmd_pressed() else "")
 		_draw_hint(viewport_control, hint)
 
 
