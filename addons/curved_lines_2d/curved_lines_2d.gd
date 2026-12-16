@@ -3236,11 +3236,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if not is_instance_valid(EditorInterface.get_edited_scene_root()):
 		return false
 
-	if _svs_edit_mode in CROSS_HAIR_MODES:
-		_find_canvas_item_editor_control().mouse_default_cursor_shape = Control.CURSOR_CROSS
-	else:
-		_find_canvas_item_editor_control().mouse_default_cursor_shape = Control.CURSOR_ARROW
-
 	if (event is InputEventKey and (event as InputEventKey).keycode in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 			and (event as InputEventKey).pressed
 			and _is_svs_valid(current_selection)):
@@ -3433,7 +3428,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						and (_hover_point_idx == 0 or _hover_point_idx == current_selection.curve.point_count - 1)):
 					_toggle_loop_if_applies(current_selection, 0)
 				return true
-			elif _is_svs_valid(current_selection) and ((_is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN) or (_svs_edit_mode == SVSEditMode.PEN and not _hover_closest_point_on_curve)):
+			elif _is_svs_valid(current_selection) and ((_is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN) or (_svs_edit_mode == SVSEditMode.PEN)):
 				var idx : int = current_selection.curve.point_count - 1 if _adding_points_at_end else 0
 				var snap_to_5_degrees = Input.is_key_pressed(KEY_SHIFT)
 				var target_pos = _set_5_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_5_degrees else mouse_pos
