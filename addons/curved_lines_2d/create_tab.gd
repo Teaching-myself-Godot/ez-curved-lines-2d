@@ -1003,7 +1003,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			%RectangleButton.button_pressed = true
 		if event.keycode == KEY_Q:
 			record_shortcut_hold_time(KEY_Q)
-
+			if not %EditButton.button_pressed:
+				%EditButton.button_pressed = true
 	if event is InputEventKey and not event.pressed and _key_hold_start_time > -1 and event.keycode == _held_keycode:
 
 		if Time.get_ticks_msec() - _key_hold_start_time > 500 and _last_pressed_button and not _last_pressed_button.disabled:
