@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.11.3
+## 3.11.4
 
 ### Added
 
@@ -37,6 +37,7 @@
 - Bugfix: Prevent slight snapping when move the begin+end point of a closed shape
 - Bugfix: Show closed shape indicator as hint when moving endpoint over startpoint
 - Bugfix: Removed drawing hint on invisible closing segment of open curve
+- Bugfix: Can now leave width curve editor by pressing Q shortcut
 
 ## 3.10.2
 
