@@ -3428,7 +3428,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						and (_hover_point_idx == 0 or _hover_point_idx == current_selection.curve.point_count - 1)):
 					_toggle_loop_if_applies(current_selection, 0)
 				return true
-			elif _is_svs_valid(current_selection) and ((_is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN) or (_svs_edit_mode == SVSEditMode.PEN)):
+			elif _is_svs_valid(current_selection) and (
+					(_is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN) or
+					(not _is_ctrl_or_cmd_pressed() and _svs_edit_mode == SVSEditMode.PEN and not _handle_has_hover(current_selection) and not (_hover_closest_point_on_curve and _hover_closest_point_on_curve.before_segment < current_selection.curve.point_count))
+			):
 				var idx : int = current_selection.curve.point_count - 1 if _adding_points_at_end else 0
 				var snap_to_5_degrees = Input.is_key_pressed(KEY_SHIFT)
 				var target_pos = _set_5_degree_snap(current_selection.to_global(current_selection.curve.get_point_position(idx)), mouse_pos) if snap_to_5_degrees else mouse_pos
