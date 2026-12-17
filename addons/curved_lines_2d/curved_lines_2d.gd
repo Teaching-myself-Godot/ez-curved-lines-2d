@@ -3553,7 +3553,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 						_update_rect_dimensions(current_selection, mouse_pos)
 					elif ((_is_ctrl_or_cmd_pressed() and _svs_edit_mode != SVSEditMode.PEN)
 							or
-						(_svs_edit_mode == SVSEditMode.PEN and _drug_out_fresh_handle)):
+						(_svs_edit_mode == SVSEditMode.PEN and _drug_out_fresh_handle and not _is_ctrl_or_cmd_pressed())):
 						# [DRAG OUT FRESH CURVE HANDLES FOR NEW POINT]
 						_hover_point_idx = -1
 						if pt_idx == 0 and current_selection.curve.point_count > 1:
