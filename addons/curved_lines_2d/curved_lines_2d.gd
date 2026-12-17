@@ -3408,7 +3408,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				return true
 		else:
 			if (not _is_ctrl_or_cmd_pressed()) and _svs_edit_mode == SVSEditMode.PEN and _hover_point_idx > -1 and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
-				_adding_points_at_end = _hover_point_idx != 0
+				if Input.is_key_pressed(KEY_SHIFT):
+					_adding_points_at_end = _hover_point_idx != 0
+					return true
+				_toggle_loop_if_applies(current_selection, _hover_point_idx)
+				_hover_cp_out_idx = _hover_point_idx
+				_hover_point_idx = -1
 				return true
 			if _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
 				if (event.double_click
