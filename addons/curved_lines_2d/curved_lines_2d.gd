@@ -3544,6 +3544,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				_hover_closest_point_on_curve = null
 		# [/ DRAG CURVE SEGMENT]
 
+
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and _is_svs_valid(current_selection):
 			if _handle_has_hover(current_selection):
 				if _hover_point_idx > -1:
@@ -3601,6 +3602,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 							_hover_gradient_color_stop_idx)
 				update_overlays()
 				return true
+			else:
+				if _svs_edit_mode == SVSEditMode.PEN and _is_ctrl_or_cmd_pressed():
+					return true
+
 		else:
 			for result : ScalableVectorShape2D in _find_scalable_vector_shape_2d_nodes_at(mouse_pos):
 				_select_hinted_svs.append(result)
