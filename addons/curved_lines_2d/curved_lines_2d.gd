@@ -505,6 +505,7 @@ func _create_empty_path() -> void:
 	svs.curve = Curve2D.new()
 	svs.curve.add_point(Vector2.ZERO)
 	_hover_point_idx = 0
+	_hover_cp_out_idx = 0
 	_create_shape(svs, EditorInterface.get_edited_scene_root(), "Path", true)
 	svs.global_position = _mouse_or_pen_position
 
