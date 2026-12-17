@@ -505,10 +505,10 @@ func _create_empty_path() -> void:
 	svs.curve = Curve2D.new()
 	svs.curve.add_point(Vector2.ZERO)
 	_hover_point_idx = 0
-	_hover_cp_out_idx = 0
 	_create_shape(svs, EditorInterface.get_edited_scene_root(), "Path", true)
 	svs.global_position = _mouse_or_pen_position
-
+	_hover_cp_out_idx = 0
+	_drug_out_fresh_handle = _svs_edit_mode == SVSEditMode.PEN
 
 
 func _create_shape(new_shape : ScalableVectorShape2D, scene_root : Node, node_name : String,
@@ -670,7 +670,6 @@ func _scene_can_export_animations() -> bool:
 
 
 func _on_selection_changed():
-	_adding_points_at_end = true
 	MultiSelectHandler.clear_selection()
 	UniformRotateHandler.clear_settings(true)
 	UniformResizeHandler.clear_settings(true)
@@ -686,7 +685,8 @@ func _on_selection_changed():
 			EditorInterface.edit_node(scene_root)
 	if current_selection is AnimationPlayer and _scene_can_export_animations():
 		scalable_vector_shapes_2d_dock.set_selected_animation_player(current_selection)
-	_on_select_mode_toggled(_get_select_mode_button().button_pressed)
+	if _svs_edit_mode not in DRAW_MODES + [SVSEditMode.PEN]:
+		_on_select_mode_toggled(_get_select_mode_button().button_pressed)
 	if current_selection is Line2D or current_selection is Polygon2D or current_selection is CollisionPolygon2D:
 		svs_edit_buttons.show_convert_to_svs()
 	else:
@@ -3225,9 +3225,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 			(event as InputEventKey).keycode == KEY_ESCAPE and
 			(event as InputEventKey).pressed
 	):
-		if _svs_edit_mode in CANCELABLE_MODES:
-			_on_svs_edit_mode_changed(SVSEditMode.NONE)
-			return true
+		var scene_root := EditorInterface.get_edited_scene_root()
+		if is_instance_valid(scene_root):
+			EditorInterface.edit_node(scene_root)
+		return true
 
 
 	if not _is_editing_enabled():
@@ -3412,7 +3413,6 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_adding_points_at_end = _hover_point_idx != 0
 					return true
 				_toggle_loop_if_applies(current_selection, _hover_point_idx)
-				_hover_cp_out_idx = _hover_point_idx
 				_hover_point_idx = -1
 				return true
 			if _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
