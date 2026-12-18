@@ -1097,7 +1097,10 @@ func _draw_handles(viewport_control : Control, svs : ScalableVectorShape2D) -> v
 						(i == 0 and handles.size() > 2) or
 						(i == handles.size() - 1 and i > 1)
 					):
-						hint_txt += "\n - %sDouble click to close loop" % ("Ctrl + " if _svs_edit_mode == SVSEditMode.PEN else "")
+						if _svs_edit_mode == SVSEditMode.PEN:
+							hint_txt += "\n - Click to close loop"
+						else:
+							hint_txt += "\n - Double click to close loop"
 
 				if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
 					if Input.is_key_pressed(KEY_ALT):
@@ -1820,7 +1823,10 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 			viewport_control.draw_line(_vp_transform(_translate_step_drag_start), _set_5_degree_snap(_vp_transform(_translate_step_drag_start), _vp_transform(_mouse_or_pen_position)), current_selection.shape_hint_color)
 	elif (not _is_svs_valid(current_selection) and _get_select_mode_button().button_pressed):
 		if _svs_edit_mode == SVSEditMode.PEN:
-			_draw_hint(viewport_control, "- Click to create an Empty Path")
+			if _is_ctrl_or_cmd_pressed():
+				_draw_hint(viewport_control, "- Click on a shape to edit it (Ctrl held)")
+			else:
+				_draw_hint(viewport_control, "- Click to create an Empty Path\n- Ctrl + Click to select a shape")
 		elif _create_empty_path_with_ctrl_click() and _svs_edit_mode == SVSEditMode.NONE :
 			if _is_ctrl_or_cmd_pressed():
 				_draw_hint(viewport_control, "- Click to create an Empty Path (Ctrl Held)")
@@ -3309,7 +3315,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				and _create_empty_path_with_ctrl_click()
 				and (event as InputEventMouseButton).is_command_or_control_pressed()
 			) or (
-				_svs_edit_mode == SVSEditMode.PEN
+				_svs_edit_mode == SVSEditMode.PEN and not (event as InputEventMouseButton).is_command_or_control_pressed()
 			))
 	):
 			_create_empty_path()
@@ -3408,7 +3414,12 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 				_set_shape_origin(current_selection, mouse_pos)
 				return true
 		else:
-			if (not _is_ctrl_or_cmd_pressed()) and _svs_edit_mode == SVSEditMode.PEN and _hover_point_idx > -1 and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
+			if (not _is_ctrl_or_cmd_pressed() and not Input.is_key_pressed(KEY_ALT)
+					and _svs_edit_mode == SVSEditMode.PEN
+					and _hover_point_idx > -1 and
+					event.is_pressed() and
+					event.button_index == MOUSE_BUTTON_LEFT
+					and not current_selection.is_curve_closed()):
 				if Input.is_key_pressed(KEY_SHIFT):
 					_adding_points_at_end = _hover_point_idx != 0
 					return true
