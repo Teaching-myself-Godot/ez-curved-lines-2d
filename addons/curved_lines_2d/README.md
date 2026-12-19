@@ -731,7 +731,7 @@ The pen tool is useful to quickly draw a new shape by clicking to place points. 
 
 This table shows the Pen tool shortcuts side-by-side to the default shortcuts:
 
-| ACTION                                   | EDIT POINTS TOOL (Q)                                                    | PROPOSED PEN TOOL (P)                                                   |
+| ACTION                                   | EDIT POINTS TOOL (Q)                                                    | PEN TOOL (P)                                                   |
 | ---------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | ________________________________________ | _____________________________                                           | _____________________________                                           |
 | **DRAWING**                              |                                                                         |                                                                         |
