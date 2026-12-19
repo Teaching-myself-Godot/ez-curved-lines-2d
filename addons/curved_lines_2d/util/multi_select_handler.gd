@@ -9,23 +9,30 @@ static var _stored_positions : Dictionary[int, Vector2] = {}
 static var _stashed_selected_points : Array = []
 
 static func _is_shift_held_on_point_handle(event : InputEvent,
-			handle_has_hover : bool, hover_point_idx : int) -> bool:
+			handle_has_hover : bool, hover_point_idx : int, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
 	if hover_point_idx < 0:
 		return false
 	else:
 		return (
 			event is InputEventMouseButton and
-			(event as InputEventMouseButton).shift_pressed
+			(event as InputEventMouseButton).shift_pressed and (
+				(event as InputEventMouseButton).is_command_or_control_pressed()
+					if svs_edit_mode == CurvedLines2D.SVSEditMode.PEN else true
+			)
 		) or (
 			event is InputEventMouseMotion and
-			(event as InputEventMouseMotion).shift_pressed
+			(event as InputEventMouseMotion).shift_pressed and (
+				(event as InputEventMouseMotion).is_command_or_control_pressed()
+					if svs_edit_mode == CurvedLines2D.SVSEditMode.PEN else true
+			)
 		)
 
 
 static func _is_shift_click_on_point_handle(event : InputEvent,
-			handle_has_hover : bool, hover_point_idx : int) -> bool:
+			handle_has_hover : bool, hover_point_idx : int,
+			svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
 	return (
-		_is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx)
+		_is_shift_held_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode)
 			and
 		(event is InputEventMouseButton) and
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and
@@ -34,35 +41,43 @@ static func _is_shift_click_on_point_handle(event : InputEvent,
 
 
 static func _is_alt_shift_click_on_point_handle(event : InputEvent,
-			handle_has_hover : bool, hover_point_idx : int) -> bool:
-	return _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx) and (event as InputEventMouseButton).alt_pressed
+			handle_has_hover : bool, hover_point_idx : int, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
+	if svs_edit_mode == CurvedLines2D.SVSEditMode.PEN:
+		return _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode)
+	return _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode) and (event as InputEventMouseButton).alt_pressed
 
 
-static func _is_drag_button_event(event : InputEvent, svs : ScalableVectorShape2D) -> bool:
+static func _is_drag_button_event(event : InputEvent, svs : ScalableVectorShape2D, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
 	return (
 		event is InputEventMouseButton and
 		(event as InputEventMouseButton).shift_pressed and
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and
-		svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and
-		not (event as InputEventMouseButton).is_command_or_control_pressed()
+		svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and (
+			(not (event as InputEventMouseButton).is_command_or_control_pressed() and svs_edit_mode != CurvedLines2D.SVSEditMode.PEN)
+				or
+			((event as InputEventMouseButton).is_command_or_control_pressed() and svs_edit_mode == CurvedLines2D.SVSEditMode.PEN)
+		)
 	)
 
 
-static func _is_drag_start(event : InputEvent, svs : ScalableVectorShape2D) -> bool:
-	return _is_drag_button_event(event, svs) and event.pressed
+static func _is_drag_start(event : InputEvent, svs : ScalableVectorShape2D, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
+	return _is_drag_button_event(event, svs, svs_edit_mode) and event.pressed
 
 
-static func _is_drag_end(event : InputEvent, svs : ScalableVectorShape2D) -> bool:
-	return _is_drag_button_event(event, svs) and not event.pressed
+static func _is_drag_end(event : InputEvent, svs : ScalableVectorShape2D, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
+	return _is_drag_button_event(event, svs, svs_edit_mode) and not event.pressed
 
 
-static func _is_dragging(event : InputEvent, svs : ScalableVectorShape2D) -> bool:
+static func _is_dragging(event : InputEvent, svs : ScalableVectorShape2D, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
 	return (
 		event is InputEventMouseMotion and
 		Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and
 		(event as InputEventMouseMotion).shift_pressed and
-		svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and
-		not (event as InputEventMouseMotion).is_command_or_control_pressed()
+		svs.shape_type == ScalableVectorShape2D.ShapeType.PATH and (
+			(not (event as InputEventMouseMotion).is_command_or_control_pressed() and svs_edit_mode != CurvedLines2D.SVSEditMode.PEN)
+				or
+			((event as InputEventMouseMotion).is_command_or_control_pressed() and svs_edit_mode == CurvedLines2D.SVSEditMode.PEN)
+		)
 	)
 
 
@@ -79,7 +94,7 @@ static func move_points_by(svs : ScalableVectorShape2D, delta : Vector2) -> void
 
 static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_point_idx : int,
 			mouse_pos : Vector2, is_snapped_to_pixed : bool, snap_resolution : Vector2,
-			_set_5_degree_snap : Callable) -> bool:
+			_set_5_degree_snap : Callable, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
 	if hover_point_idx < 0:
 		return false
 	if hover_point_idx not in selection(svs):
@@ -88,6 +103,8 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 		event is InputEventMouseButton and
 		(event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
 	):
+		if svs_edit_mode == CurvedLines2D.SVSEditMode.PEN and not (event as InputEventMouseButton).is_command_or_control_pressed():
+			return false
 		if event.pressed:
 			_move_drag_start = svs.to_global(svs.curve.get_point_position(hover_point_idx))
 			in_undo_redo_transaction = true
@@ -110,6 +127,8 @@ static func move_points(event : InputEvent, svs : ScalableVectorShape2D, hover_p
 		event is InputEventMouseMotion and
 		Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	):
+		if svs_edit_mode == CurvedLines2D.SVSEditMode.PEN and not (event as InputEventMouseMotion).is_command_or_control_pressed():
+			return false
 		var pos_before := svs.curve.get_point_position(hover_point_idx)
 		var target_pos := _set_5_degree_snap.call(_move_drag_start, mouse_pos) if event.shift_pressed else mouse_pos
 		svs.set_global_curve_point_position(target_pos, hover_point_idx,
@@ -163,20 +182,31 @@ static func delete_points(event : InputEvent, svs : ScalableVectorShape2D) -> bo
 
 
 static func is_selecting_by_drag(event : InputEvent, svs : ScalableVectorShape2D,
-			handle_has_hover : bool, hover_point_idx : int) -> bool:
-	return _is_dragging(event, svs) and not handle_has_hover or _is_drag_button_event(event, svs)
+			handle_has_hover : bool, hover_point_idx : int, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
+	return _is_dragging(event, svs, svs_edit_mode) and not handle_has_hover or _is_drag_button_event(event, svs, svs_edit_mode)
 
 
 static func is_selecting_by_click(event : InputEvent, svs : ScalableVectorShape2D,
-			handle_has_hover : bool, hover_point_idx : int) -> bool:
+			handle_has_hover : bool, hover_point_idx : int, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
 
-	return (_is_alt_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx)
-			or _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx))
+	return (_is_alt_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode)
+			or _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode))
+
+
+static func _should_deselect(event : InputEvent, svs : ScalableVectorShape2D,
+			handle_has_hover : bool, hover_point_idx : int, svs_edit_mode : CurvedLines2D.SVSEditMode) -> bool:
+	if svs_edit_mode == CurvedLines2D.SVSEditMode.PEN:
+		return (
+			_is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode) and
+			hover_point_idx in selection(svs)
+		)
+	else:
+		return _is_alt_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode)
 
 
 static func handle_selecting_by_click(event : InputEvent, svs : ScalableVectorShape2D,
-			handle_has_hover : bool, hover_point_idx : int) -> int:
-	if _is_alt_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+			handle_has_hover : bool, hover_point_idx : int, svs_edit_mode : CurvedLines2D.SVSEditMode) -> int:
+	if _should_deselect(event, svs, handle_has_hover, hover_point_idx, svs_edit_mode):
 		_move_drag_start = Vector2.INF
 		if svs not in selected_points:
 			selected_points[svs] = []
@@ -187,7 +217,7 @@ static func handle_selecting_by_click(event : InputEvent, svs : ScalableVectorSh
 			elif svs.is_curve_closed() and hover_point_idx == 0:
 				selected_points[svs].erase(svs.curve.point_count - 1)
 			return -1
-	elif _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx):
+	elif _is_shift_click_on_point_handle(event, handle_has_hover, hover_point_idx, svs_edit_mode):
 		if svs not in selected_points:
 			selected_points[svs] = []
 		if hover_point_idx not in selected_points[svs]:
@@ -202,19 +232,20 @@ static func handle_selecting_by_click(event : InputEvent, svs : ScalableVectorSh
 
 
 static func handle_selecting_by_drag(event : InputEvent, svs : ScalableVectorShape2D,
-			handle_has_hover : bool, hover_point_idx : int, area_check : Callable) -> void:
+			handle_has_hover : bool, hover_point_idx : int, area_check : Callable,
+			svs_edit_mode : CurvedLines2D.SVSEditMode) -> void:
 
-	if _is_drag_start(event, svs):
+	if _is_drag_start(event, svs, svs_edit_mode):
 		_stashed_selected_points = selection(svs).duplicate()
 		selection_area.position = event.position
 		selection_area.size = Vector2.ZERO
-	if _is_dragging(event, svs):
+	if _is_dragging(event, svs, svs_edit_mode):
 		selection_area.size = event.position - selection_area.position
 		if Input.is_key_pressed(KEY_ALT):
 			deleselect_points_in_area(svs, area_check)
 		else:
 			select_points_in_area(svs, area_check)
-	if _is_drag_end(event, svs):
+	if _is_drag_end(event, svs, svs_edit_mode):
 		clear_selection_area()
 
 

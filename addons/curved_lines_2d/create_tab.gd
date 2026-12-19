@@ -74,6 +74,7 @@ func _ready() -> void:
 	%SetPivotButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.SET_PIVOT))
 	%RotateButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.ROTATE))
 	%BrushButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.BRUSH))
+	%PenButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.PEN))
 	%PencilButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.PENCIL))
 	%KnifeButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.KNIFE))
 	%BonePaintButton.toggled.connect(_on_mode_toggled.bind(CurvedLines2D.SVSEditMode.PAINT_BONE))
@@ -230,6 +231,9 @@ func set_edit_mode_toggle_button(mode : CurvedLines2D.SVSEditMode) -> void:
 		CurvedLines2D.SVSEditMode.BRUSH:
 			if not %BrushButton.button_pressed:
 				%BrushButton.button_pressed = true
+		CurvedLines2D.SVSEditMode.PEN:
+			if not %PenButton.button_pressed:
+				%PenButton.button_pressed = true
 		CurvedLines2D.SVSEditMode.PENCIL:
 			if not %PencilButton.button_pressed:
 				%PencilButton.button_pressed = true
@@ -300,6 +304,7 @@ func enable_svs_editors() -> void:
 	%EditButton.disabled = false
 	%KnifeButton.disabled = false
 	%BrushButton.disabled = false
+	%PenButton.disabled = false
 	%MergeButton.disabled = false
 	%PencilButton.disabled = false
 	%CircleButton.disabled = false
@@ -329,6 +334,7 @@ func disable_svs_editors(disable_all := false) -> void:
 	_disable_and_toggle_off(%KnifeButton)
 	_disable_and_toggle_off(%WidthCurveButton)
 	if disable_all:
+		_disable_and_toggle_off(%PenButton)
 		_disable_and_toggle_off(%BrushButton)
 		_disable_and_toggle_off(%MergeButton)
 		_disable_and_toggle_off(%PencilButton)
@@ -336,6 +342,7 @@ func disable_svs_editors(disable_all := false) -> void:
 		_disable_and_toggle_off(%RectangleButton)
 		_disable_and_toggle_off(%GeometryToolButton)
 	else:
+		%PenButton.disabled = false
 		%BrushButton.disabled = false
 		%MergeButton.disabled = false
 		%PencilButton.disabled = false
@@ -979,6 +986,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_B and Input.is_key_pressed(KEY_SHIFT) and not %BrushButton.disabled:
 			record_shortcut_hold_time(KEY_B)
 			%BrushButton.button_pressed = true
+		if event.keycode == KEY_P and not %PenButton.disabled:
+			record_shortcut_hold_time(KEY_P)
+			%PenButton.button_pressed = true
 		if event.keycode == KEY_K and not %KnifeButton.disabled:
 			record_shortcut_hold_time(KEY_K)
 			%KnifeButton.button_pressed = true
