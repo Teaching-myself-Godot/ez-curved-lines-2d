@@ -107,10 +107,6 @@ const DRAW_MODES : Array[SVSEditMode] = [
 	SVSEditMode.CREATE_ELLIPSE, SVSEditMode.CREATE_RECT
 ]
 
-const CROSS_HAIR_MODES : Array[SVSEditMode] = DRAW_MODES + [
-	SVSEditMode.PEN, SVSEditMode.SCALE, SVSEditMode.ROTATE
-]
-
 var plugin : Line2DGeneratorInspectorPlugin
 var scalable_vector_shapes_2d_dock
 var select_mode_button : Button
