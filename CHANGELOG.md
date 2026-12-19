@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.12.0 - The Pen Tool
+
+### Added
+
+- The [pen tool](https://github.com/Teaching-myself-Godot/ez-curved-lines-2d#the-pen-tool)
+
 ## 3.11.4
 
 ### Added
