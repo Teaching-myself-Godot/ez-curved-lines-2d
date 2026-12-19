@@ -398,7 +398,7 @@ custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
-tooltip_text = "Brush tool (Shift+B)"
+tooltip_text = "Pen tool (P)"
 theme_override_styles/normal = ExtResource("2_2chn8")
 theme_override_styles/pressed = ExtResource("3_hti8q")
 theme_override_styles/hover = ExtResource("4_powka")
@@ -993,7 +993,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
 tooltip_text = "Enable Fill"
-button_pressed = true
 text = "Fill"
 
 [node name="FillPickerButton" type="ColorPickerButton" parent="SettingsContainer/HBoxContainer" unique_id=1356466570]
@@ -1023,7 +1022,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 tooltip_text = "Set Stroke Color"
 text = "Fill"
-color = Color(0.4509804, 0.09019608, 0.003921569, 0.8188776)
+color = Color(1, 1, 1, 1)
 
 [node name="StrokeWidthContainer" type="PanelContainer" parent="SettingsContainer/HBoxContainer" unique_id=1573755340]
 unique_name_in_owner = true
