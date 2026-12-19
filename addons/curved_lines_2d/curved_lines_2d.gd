@@ -3218,10 +3218,10 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT
 			and not event.is_pressed()):
+		_drug_out_fresh_handle = false
 		if in_undo_redo_transaction:
 			_commit_undo_redo_transaction()
 			return true
-		_drug_out_fresh_handle = false
 
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if (event is InputEventKey and (event as InputEventKey).keycode == KEY_Q):
@@ -3424,7 +3424,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 					_adding_points_at_end = _hover_point_idx != 0
 					return true
 				_toggle_loop_if_applies(current_selection, _hover_point_idx)
-				_hover_point_idx = -1
+				_drug_out_fresh_handle = true
 				return true
 			if _is_svs_valid(current_selection) and _handle_has_hover(current_selection):
 				if (event.double_click
