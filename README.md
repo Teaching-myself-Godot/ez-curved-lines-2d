@@ -739,7 +739,6 @@ This table shows the Pen tool shortcuts side-by-side to the default shortcuts:
 | Create Point with Mirrored Handles       | Ctrl + Click Drag                                                 | Click Drag                                                              |
 | Create Point with Handles not Mirrored   | Ctrl + Alt + Click Drag                                           | Alt + Click Drag                                                        |
 | Continue Drawing from Selected End Point | Shift + Click End Point                                           | Click End Point                                                         |
-| Deselect / Stop Drawing                  | Click outside of Curve or ESC                                     | Ctrl + Click outside of Curve or ESC                                    |
 | <br>                                     |                                                                         |                                                                         |
 | **CURVES**                               |                                                                         |                                                                         |
 | Create Point along Curve                 | Dbl-click on Curve<br>                                            | Click on Curve                                                          |
