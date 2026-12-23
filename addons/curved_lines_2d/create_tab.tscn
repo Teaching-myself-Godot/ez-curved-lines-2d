@@ -65,6 +65,13 @@ load_path = "res://.godot/imported/IconAtlas.svg-ec7aef7a8671ec861cc9efe9b0a4f9e
 atlas = SubResource("CompressedTexture2D_25oso")
 region = Rect2(32, 192, 16, 16)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_vchpr"]
+load_path = "res://.godot/imported/IconAtlas.svg-ec7aef7a8671ec861cc9efe9b0a4f9e4.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p3w88"]
+atlas = SubResource("CompressedTexture2D_vchpr")
+region = Rect2(0, 32, 16, 16)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_a0xul"]
 atlas = ExtResource("6_h5wiq")
 region = Rect2(16, 16, 16, 16)
@@ -385,6 +392,22 @@ expand_icon = true
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_4mrje")
 
+[node name="PenButton" type="Button" parent="ToolsContainer/ScrollContainer/HBoxContainer" unique_id=313312972]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 4
+tooltip_text = "Pen tool (P)"
+theme_override_styles/normal = ExtResource("2_2chn8")
+theme_override_styles/pressed = ExtResource("3_hti8q")
+theme_override_styles/hover = ExtResource("4_powka")
+disabled = true
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dsrm6")
+icon = SubResource("AtlasTexture_p3w88")
+expand_icon = true
+
 [node name="BrushButton" type="Button" parent="ToolsContainer/ScrollContainer/HBoxContainer" unique_id=1213772213]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 32)
@@ -604,6 +627,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "When checked, if you use the brush on a selected shape, it will try to color between the lines. This works best with a low granularity and perfectly when \"extract curve\" is turned off (but you get a lot of points).
 When checked off, you're ignoring the parent shape and simply drawing anywhere."
+button_pressed = true
 text = "Fill in parent shape"
 
 [node name="PencilToolContainer" type="ScrollContainer" parent="ToolsContainer/MarginContainer" unique_id=333204050]
@@ -645,7 +669,6 @@ text = "Extract curve"
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "When checked, the path you draw is an closed to an outline."
-button_pressed = true
 text = "Close path"
 
 [node name="KeepPencilDrawingCheckBox" type="CheckBox" parent="ToolsContainer/MarginContainer/PencilToolContainer/VBoxContainer/HFlowContainer2" unique_id=445290022]
@@ -990,6 +1013,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 tooltip_text = "Enable Stroke"
+button_pressed = true
 text = "Stroke"
 
 [node name="StrokePickerButton" type="ColorPickerButton" parent="SettingsContainer/HBoxContainer" unique_id=73211193]

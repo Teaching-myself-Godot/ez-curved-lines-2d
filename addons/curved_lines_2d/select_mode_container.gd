@@ -13,6 +13,8 @@ func _ready() -> void:
 	if not EditorInterface.get_selection().selection_changed.is_connected(_on_selection_changed):
 		EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	_on_selection_changed()
+	%RotationSnapSpinSlider.value = CurvedLines2D._snap_degrees()
+	%NudgeInput.value = CurvedLines2D._get_nudge()
 	spin_input = _make_number_input("Spin", 0.0, -180.0, 180.0, "°", 1.0, "Local Point Rotation (Spin)", false, false)
 	%SpinContainer.add_child(spin_input)
 	spin_input.value_changed.connect(_on_shape_prop_changed.bind("spin", deg_to_rad))
@@ -31,7 +33,7 @@ func _ready() -> void:
 	node_skew_input.value_changed.connect(_on_shape_prop_changed.bind("skew", deg_to_rad))
 	node_skew_input.focus_exited.connect(_on_shape_prop_committed.bind("skew"))
 	node_skew_input.value_focus_exited.connect(_on_shape_prop_committed.bind("skew"))
-	%UseCtrlClickToCreateEmptyShapesCheckBox.button_pressed = CurvedLines2D._create_empty_path_with_ctrl_clidk()
+	%UseCtrlClickToCreateEmptyShapesCheckBox.button_pressed = CurvedLines2D._create_empty_path_with_ctrl_click()
 
 
 func _on_create_empty_shape_button_pressed() -> void:
@@ -201,3 +203,11 @@ func _on_node_scale_input_commit_value() -> void:
 	_on_shape_prop_committed("scale")
 
 
+func _on_rotation_snap_spin_slider_value_changed(value: float) -> void:
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_SNAP_DEGREES, value)
+	ProjectSettings.save()
+
+
+func _on_nudge_input_value_changed(new_value: Vector2) -> void:
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_NUDGE, new_value)
+	ProjectSettings.save()

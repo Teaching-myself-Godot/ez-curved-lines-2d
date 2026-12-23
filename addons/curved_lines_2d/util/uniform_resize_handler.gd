@@ -58,7 +58,7 @@ static func handle_input(event : InputEvent, svs : ScalableVectorShape2D, mouse_
 			if _stashed_curve == null:
 				_stashed_curve = svs.curve.duplicate(true)
 				_svs_under_edit = svs
-			var use_temp_pivot := (not Input.is_key_pressed(KEY_SHIFT)) or svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
+			var use_temp_pivot : bool = (not event.is_command_or_control_pressed()) or svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
 			var origin = (
 					UniformTransformUtil.temp_pivot
 						if use_temp_pivot and not UniformTransformUtil.temp_pivot == Vector2.INF else
@@ -85,7 +85,7 @@ static func handle_input(event : InputEvent, svs : ScalableVectorShape2D, mouse_
 
 
 static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
-		draw_hint : Callable, lmb_down : bool, _ctrl_pressed : bool,
+		draw_hint : Callable, lmb_down : bool, ctrl_pressed : bool,
 		vp_transform : Callable, svp_transform : Transform2D, target : Vector2) -> void:
 	if UniformTransformUtil.temp_pivot_is_hovered:
 		draw_hint.call(viewport_control, "- Drag to move temporary pivot")
@@ -93,10 +93,10 @@ static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 	if lmb_down:
 		var hint_text := "- Drag to resize points (left mouse button held)"
 		if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH:
-			if Input.is_key_pressed(KEY_SHIFT):
-				hint_text += "\n- Scaling out from origin (Shift held)"
+			if ctrl_pressed:
+				hint_text += "\n- Scaling out from origin (Ctrl held)"
 			else:
-				hint_text += "\n- Hold Shift to scale out from origin in stead of pivot"
+				hint_text += "\n- Hold Ctrl to scale out from origin in stead of pivot"
 
 		draw_hint.call(viewport_control, hint_text)
 	else:
@@ -110,7 +110,7 @@ static func draw(viewport_control : Control, svs : ScalableVectorShape2D,
 
 	if lmb_down:
 		var origin = UniformTransformUtil.temp_pivot if svs.shape_type == ScalableVectorShape2D.ShapeType.PATH else svs.global_position
-		if (origin == Vector2.INF or Input.is_key_pressed(KEY_SHIFT) or
+		if (origin == Vector2.INF or ctrl_pressed or
 				svs.shape_type != ScalableVectorShape2D.ShapeType.PATH
 		):
 			origin = svs.global_position if ScalableVectorShape2D.ShapeType.PATH else svs.to_global(svs.offset)

@@ -39,11 +39,10 @@ static func get_blender_frames_xml(xml : SVGXMLElement) -> Array[SVGXMLElement]:
 
 
 static func import_blender_svg(svg_importer : SVGImporter, svg_xml_node : SVGXMLElement, file_path : String,
-			resource_dir : String, animation_name : String) -> Node:
+			resource_dir : String, animation_name : String, scene_root : Node, editor_undo_redo : Variant) -> Node:
 	svg_importer.undo_redo = SVGImporter.get_runtime_handler()
 	if animation_name.is_empty():
 		animation_name = "grease_pencil_import"
-	var scene_root := EditorInterface.get_edited_scene_root()
 	var blender_frames := GreasePencilAnimationImporter.get_blender_frames_xml(svg_xml_node)
 	var use_node := svg_xml_node.find_by_id("blender_animation")
 	var anim_node := svg_xml_node.find_by_node_name("animate")
@@ -55,9 +54,8 @@ static func import_blender_svg(svg_importer : SVGImporter, svg_xml_node : SVGXML
 		var error := DirAccess.make_dir_recursive_absolute(resource_dir)
 		if error != OK:
 			push_error(error)
-		EditorInterface.get_resource_filesystem().scan()
 
-	var ur := NonCommittalUndoRedo.new()
+	var ur := NonCommittalUndoRedo.new(editor_undo_redo)
 	ur.create_action("Import Grease Pencil SVG animation")
 	var anim_root : Node2D = scene_root.get_children().filter(
 			func(n): return n is Node2D and n.has_meta(BLENDER_ANIM_ROOT_META_NAME)
@@ -183,9 +181,9 @@ static func add_anim_track_if_absent(animation : Animation, node_path : NodePath
 
 
 class NonCommittalUndoRedo extends SVGImporter.UndoRedoHandler:
-	var undo_redo : EditorUndoRedoManager
-	func _init() -> void:
-		undo_redo = EditorInterface.get_editor_undo_redo()
+	var undo_redo : Variant
+	func _init(my_undo_redo : Variant):
+		undo_redo = my_undo_redo
 
 	func add_do_method(thing : Object, meth : String,
 				arg0 : Variant = null, arg1 : Variant = null, arg2 : Variant = null, arg3 : Variant = null) -> void:

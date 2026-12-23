@@ -98,6 +98,8 @@ You can find the rest of the explainer videos on this playlist:
 - [The select tool settings form](#the-select-tool-settings-form)
 	- [Shape Type Settings](#shape-type-settings)
 	- [Node2D properties](#node2d-properties)
+- [The Pen Tool](#the-pen-tool)
+	- [The Pen tool shortcut table](#the-pen-tool-shortcut-table)
 - [Free-hand Drawing](#free-hand-drawing)
 	- [Drawing strokes and outlines with the Pencil Tool](#drawing-strokes-and-outlines-with-the-pencil-tool)
 		- [Pencil tool settings](#pencil-tool-settings)
@@ -195,7 +197,7 @@ There are 2 recommended ways to start drawing:
 
 # The Create Tab
 
-The `Create` sports a number of tools to draw and edit shapes with. When first activating the plugin it looks like this:
+The `Create Tab` sports a number of tools to draw and edit shapes with. When first activating the plugin it looks like this:
 
 ![the bottom panel](./addons/curved_lines_2d/screenshots/06-scalable-vector-shapes-panel.png)
 
@@ -216,6 +218,7 @@ In the next section all these tools are described in more detail:
 - [Uniform Scale](#resizing-all-the-points) (C), which resizes the points without scaling the node
 - [Set Pivot](#setting-the-pivot-of-your-shape) (A), to set the shape's pivot
 - [Flip Horizontal and Vertical](#flipping-paths)
+- [Pen tool](#the-pen-tool) (P) to quickly draw shapes by clicking
 - [Brush tool](#drawing-polygons-using-the-brush-tool) (Shift+B), with which you can paint with an Ellipse/Rectangle shaped brush
 - [Pencil tool](#drawing-strokes-and-outlines-with-the-pencil-tool) (Shift+N) to draw strokes, or outlines
 - [Knife tool](#cutting-shapes-in-half-with-the-knife-tool) (K), to cut slices off of shapes
@@ -468,8 +471,10 @@ The `spin` property can be used to set keyframes in an `AnimationPlayer` and is 
 ### Rotating Paths
 
 When the `Shape Type Settings > Shape Type` is `Path`, all the points can be rotated in 2 ways:
-1. Around the `Node2D`'s pivot
-2. Around their natural center (by holding the `Shift` button - this is not perfect, but comes close enough)
+1. Around a temporary pivot that can be moved by dragging
+2. Around the `Node2D`'s pivot  (by holding the `Ctrl` button)
+
+When holding `Shift` points rotate in steps of 5°.
 
 ![Uniform Rotate a Path Hole](./addons/curved_lines_2d/screenshots/uniform_rotate_a_path_hole.png)
 
@@ -488,8 +493,8 @@ The `size` property can be used to set keyframes in an `AnimationPlayer` and is 
 ### Resizing Paths
 
 When the `Shape Type Settings > Shape Type` is `Path`, all the points can be resized in 2 ways:
-1. Away from / towards the `Node2D`'s pivot
-2. Away from / towards their natural center (by holding Shift)
+1. Around a temporary pivot that can be moved by dragging
+2. Around the `Node2D`'s pivot  (by holding the `Ctrl` button)
 
 
 
@@ -716,6 +721,60 @@ There is also a "convert to path" button which turns the shape into a Bézier cu
 - Node Scale: this is the [`Node2D.scale`](https://docs.godotengine.org/en/stable/classes/class_node2d.html#class-node2d-property-scale)
 - Rotate: this is the [`Node2D.rotation`](https://docs.godotengine.org/en/stable/classes/class_node2d.html#class-node2d-property-rotation)
 - Skew: this is the [`Node2D.skew`](https://docs.godotengine.org/en/stable/classes/class_node2d.html#class-node2d-property-skew)
+
+
+# The Pen Tool
+
+The pen tool is useful to quickly draw a new shape by clicking to place points. It has the same functions as described the [Manipulating Shapes](#manipulating-shapes) section, but optimized for creation of new shapes as opposed to editing existing shapes.
+
+## The Pen tool shortcut table
+
+This table shows the Pen tool shortcuts side-by-side to the default shortcuts:
+
+| ACTION                                   | EDIT POINTS TOOL (Q)                                                    | PEN TOOL (P)                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| ________________________________________ | _____________________________                                           | _____________________________                                           |
+| **DRAWING**                              |                                                                         |                                                                         |
+| Create Point                             | Ctrl + Click                                                      | Click on empty space                                                    |
+| Create Point with Mirrored Handles       | Ctrl + Click Drag                                                 | Click Drag                                                              |
+| Create Point with Handles not Mirrored   | Ctrl + Alt + Click Drag                                           | Alt + Click Drag                                                        |
+| Continue Drawing from Selected End Point | Shift + Click End Point                                           | Click End Point                                                         |
+| <br>                                     |                                                                         |                                                                         |
+| **CURVES**                               |                                                                         |                                                                         |
+| Create Point along Curve                 | Dbl-click on Curve<br>                                            | Click on Curve                                                          |
+| Create Point Halfway on Curve            | Alt + Click Curve                                                 | Alt + Click Curve                                                       |
+| Subdivide Entire Curve                   | Alt + Right-click Curve                                           | Alt + Right-click Curve                                                 |
+| Adjust Curve                             | Drag Curve                                                        | Ctrl + Drag Curve                                                       |
+| Arc Curve                                | Right-click Curve                                                 | Right-click Curve                                                       |
+| <br>                                     |                                                                         |                                                                         |
+| **POINTS**                               |                                                                         |                                                                         |
+| Move  Individual Point                 | Drag with Left Mouse Button                                               | Ctrl + Drag with Left Mouse Button                                        |
+| Select  Individual Point                 | Shift + Click Point                                               | Ctrl + Shift + Click Point                                              |
+| Deselect Individual Point                | Shift + Alt + Click Point                                         | Ctrl + Shift + Alt + Click Point                                        |
+| Deselect All Points                      | Left or Right-click elsewhere                                     | Ctrl + Left or Right-click elsewhere                                    |
+| Select All Points in Shape               | Shift + A                                                         | Shift + A                                                               |
+| Add to Selection (Rectangle Select)      | Shift + Drag                                                      | Ctrl + Shift + Drag |
+| Remove from Selection (Rectangle Select) | Shift + Alt + Drag                                                | Ctrl + Shift + Alt + Drag                                   |
+| Set Position of Point                    | Alt + Right-click Point                                           | Alt + Right-click Point                                                 |
+| Delete Point                             | Right-click Point                                                 | Right-click Point                                                       |
+| Break Open Curve                         | Dbl-click Point                                                   | Ctrl + Dbl-click Point                                                  |
+| Close Curve (Auto)                       | Dbl-click End Point                                               | Ctrl + Dbl-click End Point                                              |
+| Connect End points                       | Drag end point over another<br>Ctrl + Click Points to draw line between | Ctrl + Drag end point over another<br>Click Points to draw line between |
+| <br>                                     |                                                                         |                                                                         |
+| **HANDLES**                              |                                                                         |                                                                         |
+| Drag Out Handles                         | Alt + Drag Point                                                  | Alt + Drag Point                                                        |
+| Adjust Handles while Mirroring           | Alt + Drag Handle                                                 | Alt + Drag Handle                                                       |
+| Adjust One Handle                        | Drag Handle                                                       | Ctrl + Drag Handle                 |
+| Delete One Handle                        | Right-click Handle                                                | Ctrl + Right-click Handle                                               |
+| Set Position of Handle                   | Alt + Right-click Handle                                          | Alt + Right-click Handle                                                |
+| <br>                                     |                                                                         |                                                                         |
+| **TRANSFORM**                            |                                                                         |                                                                         |
+| Move Selected Points                     | Drag selected<br>Hold Z for Move Points Tool                      | Ctrl + Drag selected<br>Hold Z for Move Points Tool                     |
+| Constrain Lines, Points, Handles to 45°  | Shift + Drag selected                                             | Ctrl + Shift + Drag selected                                            |
+| Rotate Selected Points                   | Hold X for Rotate Points Tool                                     | Hold X for Rotate Points Tool |
+| Resize Selected Points                   | Hold C for Resize Points Tool                                     | Hold C for Resize Points Tool |
+| Set pivot for Rotate/Resize              | Alt + Click or Drag crosshair icon                                | Alt + Click                                                             |
+
 
 
 # Free-hand Drawing
@@ -951,6 +1010,7 @@ With this form the following `ScalableVectorShape2D` properties can be edited:
   - over the middle of the shape's outline
   - entirely outside the shapes's outline
   - entirely inside the shape's outline
+- When a `Line2D` is assigned, you can now also use a convencience batch insert button for keyframes on all its stroke_width control points.
 
 When a `Line2D` is assigned to draw the stroke with, these properties will be kept synchronized with the `ScalableVectorShape2D` properties.
 
