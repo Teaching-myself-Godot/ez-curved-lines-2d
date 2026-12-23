@@ -1,10 +1,11 @@
 # Changelog
 
-## 3.12.0 - The Pen Tool
+## 3.12.1 - The Pen Tool
 
 ### Added
 
 - The [pen tool](https://github.com/Teaching-myself-Godot/ez-curved-lines-2d#the-pen-tool)
+- Batch insert key frames button for width curve
 
 ## 3.11.4
 
