@@ -431,7 +431,7 @@ func _is_ctrl_or_cmd_pressed() -> bool:
 
 func _update_brush(via_hotkey := false) -> void:
 	var current_brush_curve := Curve2D.new()
-	var s := _pen_pressure if _pen_pressure > 0.0 else 1.0
+	var s := _pen_pressure * 2.0 if _pen_pressure > 0.0 else 1.0
 	if _get_brush_shape() == BrushShape.ELLIPSE:
 		ScalableVectorShape2D.set_ellipse_points(current_brush_curve,
 				Vector2(_get_brush_size_x(), _get_brush_size_y()) * s, Vector2.ZERO,
@@ -1634,6 +1634,8 @@ func _draw_brush_stroke(viewport_control : Control, pts : Array) -> void:
 
 
 func _handle_brush_draw(viewport_control : Control) -> void:
+	if not _editor_has_cursor():
+		return
 	var ctrl_hint := (
 		"- Toggle brush shape between Rectangle and Ellipse (Ctrl/Cmd held)"
 			if _is_ctrl_or_cmd_pressed() else
@@ -1669,7 +1671,7 @@ func _handle_brush_draw(viewport_control : Control) -> void:
 		if _is_snapped_to_pixel():
 			mouse_pos = mouse_pos.snapped(_get_snap_resolution())
 		var pts := Array(Geometry2DUtil.get_polygon_at_granularity(_current_brush_shape,
-				_get_guarded_brush_granularity()
+				_get_guarded_brush_fidelity()
 		)).map(func(p): return _vp_transform(p * Transform2D(mul.get_rotation(), mul.get_scale(), 0.0, Vector2.ZERO) + mouse_pos))
 		_draw_brush_stroke(viewport_control, pts)
 		_draw_hint(viewport_control, "- Hold and drag left mouse button to draw a polygon with brush" +
@@ -2815,6 +2817,8 @@ func _handle_pencil_draw_input(event : InputEvent) -> bool:
 func _set_curve_from_brush_stroke(svs : ScalableVectorShape2D, pts : PackedVector2Array) -> void:
 	svs.global_position = _brush_start_pos
 	var poly := PackedVector2Array(Array(pts).map(func(p): return svs.to_local(p)))
+	if poly.is_empty():
+		return
 	if _apply_curve_fitting():
 		var fitness_prep := BasicFit.prepare_polyline_segments(poly, 0.5 * (_get_brush_size_x() + _get_brush_size_y()), 0.0)
 		poly.append(poly[0])
@@ -2886,13 +2890,15 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 			var new_stroke := PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + pos))
 			if _pen_pressure > 0.0:
 				_update_brush(false)
-			_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-					_get_guarded_brush_granularity())
+			#_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
+			#		_get_guarded_brush_fidelity())
 		else:
 			_pen_pressure = 0.0
 			_update_brush(false)
 			if is_instance_valid(current_selection):
 				var svs := _create_freehand_shape("BrushStroke")
+				if _current_brush_stroke.is_empty():
+					_current_brush_stroke = PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + pos))
 				_set_curve_from_brush_stroke(svs, _current_brush_stroke)
 				_current_brush_stroke.clear()
 				_last_drawn_svs = svs
@@ -2983,7 +2989,7 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 						if res1.size() == 1:
 							new_stroke = res1[0]
 				_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-						_get_guarded_brush_granularity())
+						_get_guarded_brush_fidelity())
 			return true
 	return false
 
@@ -3897,7 +3903,7 @@ static func _get_keep_drawing_behavior() -> KeepDrawingBehavior:
 	return KeepDrawingBehavior.KEEP_DRAWING_ON_SAME_PARENT
 
 
-static func _get_guarded_brush_granularity() -> float:
+static func _get_guarded_brush_fidelity() -> float:
 	return min(
 		min(_get_brush_shape_fidelity(), float(_get_brush_size_x()) * (2.0/3.0)),
 		float(_get_brush_size_y()) * (2.0/3.0)
