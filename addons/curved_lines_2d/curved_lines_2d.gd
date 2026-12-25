@@ -145,6 +145,7 @@ var _svs_edit_mode := SVSEditMode.NONE
 var _drag_start := Vector2.ZERO
 var _translate_step_drag_start := Vector2.ZERO
 var _lmb_is_down_inside_viewport := false
+var _mouse_in_editor := true
 
 # Hover state helpers
 var _hover_point_idx : int = -1
@@ -258,6 +259,10 @@ func _enter_tree():
 	svs_edit_buttons = load("res://addons/curved_lines_2d/svs_edit_buttons.tscn").instantiate()
 	var canvas_editor_buttons_container = _find_canvas_item_editor_control().find_child("*HFlowContainer*", true, false)
 	canvas_editor_buttons_container.add_child(svs_edit_buttons)
+	if not _find_canvas_item_editor_control().mouse_exited.is_connected(_on_mouse_exited):
+		_find_canvas_item_editor_control().mouse_exited.connect(_on_mouse_exited)
+	if not _find_canvas_item_editor_control().mouse_entered.is_connected(_on_mouse_entered):
+		_find_canvas_item_editor_control().mouse_entered.connect(_on_mouse_entered)
 	_update_brush()
 
 	if not _get_select_mode_button().toggled.is_connected(_on_select_mode_toggled):
@@ -270,6 +275,16 @@ func _enter_tree():
 	_snap_dialog = _find_snap_dialog()
 	if is_instance_valid(_snap_dialog) and not _snap_dialog.confirmed.is_connected(_on_confirm_grid_snap_settings):
 		_snap_dialog.confirmed.connect(_on_confirm_grid_snap_settings)
+
+
+func _on_mouse_exited() -> void:
+	_mouse_in_editor = false
+	update_overlays()
+
+
+func _on_mouse_entered() -> void:
+	_mouse_in_editor = true
+	update_overlays()
 
 
 func _find_snap_dialog() -> AcceptDialog:
@@ -431,7 +446,8 @@ func _is_ctrl_or_cmd_pressed() -> bool:
 
 func _update_brush(via_hotkey := false) -> void:
 	var current_brush_curve := Curve2D.new()
-	var s := _pen_pressure * 2.0 if _pen_pressure > 0.0 else 1.0
+	var s := _pen_pressure if _pen_pressure > 0.0 else 1.0
+
 	if _get_brush_shape() == BrushShape.ELLIPSE:
 		ScalableVectorShape2D.set_ellipse_points(current_brush_curve,
 				Vector2(_get_brush_size_x(), _get_brush_size_y()) * s, Vector2.ZERO,
@@ -974,6 +990,8 @@ func _draw_rect_control_point_handle(viewport_control : Control, svs : ScalableV
 
 
 func _draw_hint(viewport_control : Control, txt : String, force_draw := false) -> void:
+	if not _mouse_in_editor:
+		return
 	if set_global_position_popup_panel.visible:
 		return
 	if not _get_select_mode_button().button_pressed:
@@ -1726,10 +1744,7 @@ func _handle_paint_bone_draw(viewport_control : Control) -> void:
 
 
 func _editor_has_cursor() -> bool:
-	return (EditorInterface.get_editor_viewport_2d()
-			.get_visible_rect()
-			.has_point(_vp_transform(
-				_mouse_or_pen_position)))
+	return _mouse_in_editor
 
 
 func _handle_create_ellipse_preview(viewport_control : Control) -> void:
@@ -2890,8 +2905,6 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 			var new_stroke := PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + pos))
 			if _pen_pressure > 0.0:
 				_update_brush(false)
-			#_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-			#		_get_guarded_brush_fidelity())
 		else:
 			_pen_pressure = 0.0
 			_update_brush(false)
@@ -2960,6 +2973,8 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and pos.distance_to(_last_brush_pos) >= _get_freehand_draw_granularity():
 			if _pen_pressure > 0.0:
 				_update_brush(false)
+			if _current_brush_stroke.is_empty():
+				_current_brush_stroke = PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + _last_brush_pos))
 			var merge_target := Array(_current_brush_shape.duplicate()).map(func(p): return p + pos)
 			var direction := _last_brush_pos.direction_to(pos)
 			var extreme1 : Vector2 = Geometry2DUtil.get_closest_point_on_polyline(
@@ -3974,6 +3989,11 @@ static func print_trace() -> void:
 
 
 func _exit_tree():
+	if _find_canvas_item_editor_control().mouse_exited.is_connected(_on_mouse_exited):
+		_find_canvas_item_editor_control().mouse_exited.disconnect(_on_mouse_exited)
+	if _find_canvas_item_editor_control().mouse_entered.is_connected(_on_mouse_entered):
+		_find_canvas_item_editor_control().mouse_entered.disconnect(_on_mouse_entered)
+
 	if _get_select_mode_button().toggled.is_connected(_on_select_mode_toggled):
 		_get_select_mode_button().toggled.disconnect(_on_select_mode_toggled)
 
