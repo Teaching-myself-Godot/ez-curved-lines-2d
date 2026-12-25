@@ -26,8 +26,6 @@ var ellipse_ry_input : EditorSpinSlider
 var pencil_granularity_input : EditorSpinSlider
 var knife_granularity_input : EditorSpinSlider
 var brush_granularity_input : EditorSpinSlider
-var brush_size_x_input : EditorSpinSlider
-var brush_size_y_input : EditorSpinSlider
 var brush_rotation_input : EditorSpinSlider
 
 var warning_dialog : AcceptDialog = null
@@ -113,7 +111,6 @@ func _ready() -> void:
 	%InsideToggleButton.set_pressed_no_signal(CurvedLines2D._get_default_stroke_extrusion_direction() == ScalableVectorShape2D.StrokeExtrusionDirection.INWARD)
 	%OutsideToggleButton.set_pressed_no_signal(CurvedLines2D._get_default_stroke_extrusion_direction() == ScalableVectorShape2D.StrokeExtrusionDirection.OUTWARD)
 
-
 	if (CurvedLines2D._get_keep_drawing_behavior() ==
 				CurvedLines2D.KeepDrawingBehavior.KEEP_DRAWING_ON_SAME_PARENT):
 		for b : CheckBox in keep_drawing_checkboxes:
@@ -166,17 +163,12 @@ func _ready() -> void:
 	%FitCurveToPencilCheckBox.button_pressed = CurvedLines2D._apply_curve_fitting()
 
 	# Brush Tool
+	%BrushSizeInput.set_value_no_signal(Vector2(CurvedLines2D._get_brush_size_x(), CurvedLines2D._get_brush_size_y()))
 	brush_granularity_input = _make_number_input("Granularity", CurvedLines2D._get_freehand_draw_granularity(),
 			1, 50, "px", 1.0, "The minimum distance between points")
 	%BrushGranularity.add_child(brush_granularity_input)
 	brush_granularity_input.value_changed.connect(_on_granularity_value_changed)
 	%FitCurveToBrushStrokeCheckBox.button_pressed = CurvedLines2D._apply_curve_fitting()
-	brush_size_x_input = _make_number_input("Size X", CurvedLines2D._get_brush_size_x(), 1, 500, "px")
-	%BrushSizeXContainer.add_child(brush_size_x_input)
-	brush_size_x_input.value_changed.connect(_on_brush_size_x_value_changed)
-	brush_size_y_input = _make_number_input("Size Y", CurvedLines2D._get_brush_size_y(), 1, 500, "px")
-	%BrushSizeYContainer.add_child(brush_size_y_input)
-	brush_size_y_input.value_changed.connect(_on_brush_size_y_value_changed)
 	brush_rotation_input = _make_number_input("Rotation", CurvedLines2D._get_brush_rotation(), 0, 360, "°")
 	%BrushRotationContainer.add_child(brush_rotation_input)
 	brush_rotation_input.value_changed.connect(_on_brush_rotation_value_changed)
@@ -356,8 +348,7 @@ func disable_all_editors() -> void:
 
 
 func sync_draw_settings() -> void:
-	brush_size_x_input.set_value_no_signal(CurvedLines2D._get_brush_size_x())
-	brush_size_y_input.set_value_no_signal(CurvedLines2D._get_brush_size_y())
+	%BrushSizeInput.set_value_no_signal(Vector2(CurvedLines2D._get_brush_size_x(), CurvedLines2D._get_brush_size_y()))
 	brush_rotation_input.set_value_no_signal(CurvedLines2D._get_brush_rotation())
 	%BrushShapeOptionButton.select(CurvedLines2D._get_brush_shape())
 	ProjectSettings.save()
@@ -852,14 +843,9 @@ func _on_close_path_check_box_toggled(toggled_on: bool) -> void:
 
 
 # --- Brush Tool ---
-func _on_brush_size_x_value_changed(new_val) -> void:
-	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_BRUSH_SIZE_X, new_val)
-	ProjectSettings.save()
-	brush_changed.emit()
-
-
-func _on_brush_size_y_value_changed(new_val) -> void:
-	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_BRUSH_SIZE_Y, new_val)
+func _on_brush_size_input_value_changed(new_value: Vector2) -> void:
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_BRUSH_SIZE_X, new_value.x)
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_BRUSH_SIZE_Y, new_value.y)
 	ProjectSettings.save()
 	brush_changed.emit()
 
@@ -868,6 +854,22 @@ func _on_brush_rotation_value_changed(new_val) -> void:
 	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_BRUSH_ROTATION, new_val)
 	ProjectSettings.save()
 	brush_changed.emit()
+
+
+func _on_maximum_pen_pressure_input_value_changed(value: float) -> void:
+	if value < CurvedLines2D._get_minimum_pen_pressure_multiplier():
+		value =  CurvedLines2D._get_minimum_pen_pressure_multiplier()
+	%MinimumPenPressureInput.max_value = value
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER, value)
+	ProjectSettings.save()
+
+
+func _on_minimum_pen_pressure_input_value_changed(value: float) -> void:
+	if value > CurvedLines2D._get_maximum_pen_pressure_multiplier():
+		value = CurvedLines2D._get_maximum_pen_pressure_multiplier()
+	%MaximumPenPressureInput.min_value = value if value > 1.0 else 1.0
+	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER, value)
+	ProjectSettings.save()
 
 
 func _on_brush_shape_option_button_item_selected(opt: int) -> void:
@@ -879,6 +881,7 @@ func _on_brush_shape_option_button_item_selected(opt: int) -> void:
 func _on_fill_in_parent_check_box_toggled(toggled_on: bool) -> void:
 	ProjectSettings.set_setting(CurvedLines2D.SETTING_NAME_BRUSH_FILL_IN_PARENT_SHAPE, toggled_on)
 	ProjectSettings.save()
+
 
 # --- Pencil and Brush Tool ---
 func _on_granularity_value_changed(new_val) -> void:
@@ -1013,3 +1016,4 @@ func _unhandled_input(event: InputEvent) -> void:
 			_last_pressed_button.button_pressed = true
 		_key_hold_start_time = -1
 		_last_pressed_button = null
+

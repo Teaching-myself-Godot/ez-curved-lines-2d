@@ -54,6 +54,9 @@ const SETTING_NAME_BRUSH_SIZE_X := "addons/curved_lines_2d/brush_size_x"
 const SETTING_NAME_BRUSH_SIZE_Y := "addons/curved_lines_2d/brush_size_y"
 const SETTING_NAME_BRUSH_ROTATION := "addons/curved_lines_2d/brush_rotation"
 const SETTING_NAME_BRUSH_FILL_IN_PARENT_SHAPE := "addons/curved_lines_2d/fill_in_parent_shape_with_brush"
+const SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER := "addons/curved_lines_2d/maximum_pen_pressure_multiplier"
+const SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER := "addons/curved_lines_2d/minimum_pen_pressure_multiplier"
+
 
 const VIEWPORT_ORANGE := Color(0.737, 0.463, 0.337)
 const WIDTH_CURVE_EDIT_CLAMP_DISTANCE := 25.0
@@ -446,7 +449,10 @@ func _is_ctrl_or_cmd_pressed() -> bool:
 
 func _update_brush(via_hotkey := false) -> void:
 	var current_brush_curve := Curve2D.new()
-	var s := _pen_pressure if _pen_pressure > 0.0 else 1.0
+	var s := (
+		(_pen_pressure * (_get_maximum_pen_pressure_multiplier() - _get_minimum_pen_pressure_multiplier()) +
+		_get_minimum_pen_pressure_multiplier()
+	) if _pen_pressure > 0.0 else 1.0)
 
 	if _get_brush_shape() == BrushShape.ELLIPSE:
 		ScalableVectorShape2D.set_ellipse_points(current_brush_curve,
@@ -3953,6 +3959,18 @@ static func _get_brush_size_x() -> float:
 	if ProjectSettings.has_setting(SETTING_NAME_BRUSH_SIZE_X):
 		return ProjectSettings.get_setting(SETTING_NAME_BRUSH_SIZE_X)
 	return 25.0
+
+
+static func _get_maximum_pen_pressure_multiplier() -> float:
+	if ProjectSettings.has_setting(SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER):
+		return ProjectSettings.get_setting(SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER)
+	return 1.0
+
+
+static func _get_minimum_pen_pressure_multiplier() -> float:
+	if ProjectSettings.has_setting(SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER):
+		return ProjectSettings.get_setting(SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER)
+	return 0.0
 
 
 static func _get_brush_size_y() -> float:
