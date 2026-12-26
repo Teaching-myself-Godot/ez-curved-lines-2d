@@ -541,6 +541,7 @@ theme_override_constants/margin_top = 4
 
 [node name="BrushToolContainer" type="ScrollContainer" parent="ToolsContainer/MarginContainer" unique_id=894405898]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -592,23 +593,10 @@ min_value = 1.0
 max_value = 500.0
 value = Vector2(25, 25)
 
-[node name="Label" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput" index="0" unique_id=2129186792]
-text = "Brush Size"
-
-[node name="XValueEditorSpinSlider" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput/XValuePanelContainer/HBoxContainer" parent_id_path=PackedInt32Array(311560463, 1362108832) index="1" unique_id=971937849]
-min_value = 1.0
-max_value = 500.0
-value = 25.0
-
-[node name="YValueEditorSpinSlider" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput/YValuePanelContainer/HBoxContainer" parent_id_path=PackedInt32Array(311560463, 1681395636) index="1" unique_id=1624224281]
-min_value = 1.0
-max_value = 500.0
-value = 25.0
-
 [node name="VBoxContainer2" type="VBoxContainer" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4" unique_id=1735348830]
 custom_minimum_size = Vector2(242, 0)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 2
 size_flags_vertical = 8
 
 [node name="Label" type="Label" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/VBoxContainer2" unique_id=777902307]
@@ -1035,7 +1023,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 tooltip_text = "Set Fill Color"
 text = "Fill"
-color = Color(0.85490197, 0.8235294, 0.39607844, 1)
+color = Color(1, 0.93333334, 0, 1)
 
 [node name="VSeparator4" type="VSeparator" parent="SettingsContainer/HBoxContainer" unique_id=265864135]
 layout_mode = 2
@@ -1572,5 +1560,3 @@ expand_icon = true
 [connection signal="toggled" from="SettingsContainer/MarginContainer/GeneralSettingsContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/HBoxContainer3/PaintOrderButton3" to="." method="_on_paint_order_button_3_toggled"]
 [connection signal="toggled" from="SettingsContainer/MarginContainer/GeneralSettingsContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/HBoxContainer3/PaintOrderButton4" to="." method="_on_paint_order_button_4_toggled"]
 [connection signal="toggled" from="SettingsContainer/MarginContainer/GeneralSettingsContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/HBoxContainer3/PaintOrderButton5" to="." method="_on_paint_order_button_5_toggled"]
-
-[editable path="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput"]
