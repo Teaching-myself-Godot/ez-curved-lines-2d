@@ -201,7 +201,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 script = ExtResource("1_vur25")
-metadata/_edit_horizontal_guides_ = [31.0]
+metadata/_edit_horizontal_guides_ = [31.0, 80.0]
 metadata/_edit_vertical_guides_ = [696.0]
 
 [node name="ToolsContainer" type="VBoxContainer" parent="." unique_id=234867127]
@@ -592,9 +592,24 @@ min_value = 1.0
 max_value = 500.0
 value = Vector2(25, 25)
 
+[node name="Label" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput" index="0" unique_id=2129186792]
+text = "Brush Size"
+
+[node name="XValueEditorSpinSlider" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput/XValuePanelContainer/HBoxContainer" parent_id_path=PackedInt32Array(311560463, 1362108832) index="1" unique_id=971937849]
+min_value = 1.0
+max_value = 500.0
+value = 25.0
+
+[node name="YValueEditorSpinSlider" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput/YValuePanelContainer/HBoxContainer" parent_id_path=PackedInt32Array(311560463, 1681395636) index="1" unique_id=1624224281]
+min_value = 1.0
+max_value = 500.0
+value = 25.0
+
 [node name="VBoxContainer2" type="VBoxContainer" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4" unique_id=1735348830]
+custom_minimum_size = Vector2(242, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 8
 
 [node name="Label" type="Label" parent="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/VBoxContainer2" unique_id=777902307]
 layout_mode = 2
@@ -644,6 +659,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "When checked, if you use the brush on a selected shape, it will try to color between the lines. This works best with a low granularity and perfectly when \"extract curve\" is turned off (but you get a lot of points).
 When checked off, you're ignoring the parent shape and simply drawing anywhere."
+button_pressed = true
 text = "Fill in parent shape"
 
 [node name="PencilToolContainer" type="ScrollContainer" parent="ToolsContainer/MarginContainer" unique_id=333204050]
@@ -842,7 +858,6 @@ text = "Create Rectangle"
 
 [node name="SelectModeContainer" parent="ToolsContainer/MarginContainer" unique_id=1578466445 instance=ExtResource("7_dv24s")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 
 [node name="KnifeToolContainer" type="ScrollContainer" parent="ToolsContainer/MarginContainer" unique_id=1104133391]
@@ -1557,3 +1572,5 @@ expand_icon = true
 [connection signal="toggled" from="SettingsContainer/MarginContainer/GeneralSettingsContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/HBoxContainer3/PaintOrderButton3" to="." method="_on_paint_order_button_3_toggled"]
 [connection signal="toggled" from="SettingsContainer/MarginContainer/GeneralSettingsContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/HBoxContainer3/PaintOrderButton4" to="." method="_on_paint_order_button_4_toggled"]
 [connection signal="toggled" from="SettingsContainer/MarginContainer/GeneralSettingsContainer/VBoxContainer/HBoxContainer2/VBoxContainer2/HBoxContainer3/PaintOrderButton5" to="." method="_on_paint_order_button_5_toggled"]
+
+[editable path="ToolsContainer/MarginContainer/BrushToolContainer/VBoxContainer/HFlowContainer4/BrushSizeInput"]

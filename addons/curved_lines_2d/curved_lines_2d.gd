@@ -1684,19 +1684,21 @@ func _handle_brush_draw(viewport_control : Control) -> void:
 	var mul := _get_svp_transform(
 		sel if sel else EditorInterface.get_edited_scene_root()
 	)
+	var mouse_pos := _mouse_or_pen_position
+	var pts := Array(Geometry2DUtil.get_polygon_at_granularity(_current_brush_shape,
+			_get_guarded_brush_fidelity()
+	)).map(func(p): return _vp_transform(p * Transform2D(mul.get_rotation(), mul.get_scale(), 0.0, Vector2.ZERO) + mouse_pos))
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if not _current_brush_stroke.is_empty():
-			var pts := Array(_current_brush_stroke).map(func(p): return _vp_transform(p * mul))
-			pts.append(pts[0])
+			var stroke_pts := Array(_current_brush_stroke).map(func(p): return _vp_transform(p * mul))
+			stroke_pts.append(stroke_pts[0])
+			_draw_brush_stroke(viewport_control, stroke_pts)
 			_draw_brush_stroke(viewport_control, pts)
 		_draw_hint(viewport_control, "- Release left mouse button finish drawing" + cmd_key_hints)
 	else:
-		var mouse_pos := _mouse_or_pen_position
 		if _is_snapped_to_pixel():
 			mouse_pos = mouse_pos.snapped(_get_snap_resolution())
-		var pts := Array(Geometry2DUtil.get_polygon_at_granularity(_current_brush_shape,
-				_get_guarded_brush_fidelity()
-		)).map(func(p): return _vp_transform(p * Transform2D(mul.get_rotation(), mul.get_scale(), 0.0, Vector2.ZERO) + mouse_pos))
+
 		_draw_brush_stroke(viewport_control, pts)
 		_draw_hint(viewport_control, "- Hold and drag left mouse button to draw a polygon with brush" +
 				cmd_key_hints
@@ -2976,9 +2978,9 @@ func _handle_brush_draw_input(event : InputEvent) -> bool:
 
 	if event is InputEventMouseMotion:
 		update_overlays()
+		if _pen_pressure > 0.0:
+			_update_brush(false)
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and pos.distance_to(_last_brush_pos) >= _get_freehand_draw_granularity():
-			if _pen_pressure > 0.0:
-				_update_brush(false)
 			if _current_brush_stroke.is_empty():
 				_current_brush_stroke = PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + _last_brush_pos))
 			var merge_target := Array(_current_brush_shape.duplicate()).map(func(p): return p + pos)
