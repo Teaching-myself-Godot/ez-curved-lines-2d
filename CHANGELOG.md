@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.13.0 - Pen Pressured Polygon Brush
+
+### Added
+
+- Pen pressure support for polygon brush tool (experimental)
+
+
 ## 3.12.1 - The Pen Tool
 
 ### Added
