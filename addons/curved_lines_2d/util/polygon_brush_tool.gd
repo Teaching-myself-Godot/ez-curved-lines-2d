@@ -149,7 +149,6 @@ static func handle_input(event : InputEvent, mouse_pos : Vector2, pen_pressure :
 		return true
 	else:
 		if is_ctrl_or_cmd_pressed or Input.is_key_pressed(KEY_SHIFT):
-			print("locking?")
 			lock_vp_scroll.call()
 		else:
 			lock_vp_scroll.call(false)
