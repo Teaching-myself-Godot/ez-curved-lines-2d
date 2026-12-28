@@ -3211,6 +3211,8 @@ func _is_alt_xor_ctrl_held() -> bool:
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		_mouse_or_pen_position = EditorInterface.get_editor_viewport_2d().get_final_transform().affine_inverse() * event.position
+		if not _mouse_in_editor:
+			_on_mouse_entered()
 
 	if (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT
