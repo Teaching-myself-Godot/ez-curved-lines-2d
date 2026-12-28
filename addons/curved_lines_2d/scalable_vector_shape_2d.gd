@@ -1640,6 +1640,43 @@ func _get_configuration_warnings() -> PackedStringArray:
 	return warnings
 
 
+func _svg_path_data_attribute() -> String:
+	if curve.point_count < 2:
+		return ""
+	var path_data := "M %f %f C " % [
+		curve.get_point_position(0).x,
+		curve.get_point_position(0).y,
+	]
+	for i in curve.point_count - 1:
+		path_data += "%f %f %f %f %f %f " % [
+			curve.get_point_position(i).x + curve.get_point_out(i).x,
+			curve.get_point_position(i).y + curve.get_point_out(i).y,
+			curve.get_point_position(i + 1).x + curve.get_point_in(i + 1).x,
+			curve.get_point_position(i + 1).y + curve.get_point_in(i + 1).y,
+			curve.get_point_position(i + 1).x,
+			curve.get_point_position(i + 1).y
+		]
+	return path_data + "Z"
+
+
+func _svg_atyle_attribute() -> String:
+	return "fill: #%s; stroke: #%s; stroke-width: %f;" % [
+		fill_color.to_html(),
+		stroke_color.to_html(),
+		stroke_width
+	]
+
+func to_svg_xml() -> String:
+	if shape_type == ShapeType.ELLIPSE:
+		return "<ellipse />"
+	elif shape_type == ShapeType.RECT:
+		return "<rect />"
+	return "<path style=\"%s\" d=\"%s\" />" % [
+		_svg_atyle_attribute(),
+		_svg_path_data_attribute()
+	]
+
+
 ## Convert an existing [Curve2D] instance to a (rounded) rectangle.
 ## [param curve] is passed by reference so the curve's [signal Resource.changed]
 ## signal is emitted.

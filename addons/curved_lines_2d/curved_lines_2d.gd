@@ -692,6 +692,9 @@ func _on_selection_changed():
 		svs_edit_buttons.hide_convert_to_svs()
 
 	if _is_svs_valid(current_selection):
+		print("<svg>")
+		print((current_selection as ScalableVectorShape2D).to_svg_xml())
+		print("</svg>")
 		scalable_vector_shapes_2d_dock.create_tab.enable_svs_editors()
 		var svs := current_selection as ScalableVectorShape2D
 		svs_edit_buttons.show_knife()
