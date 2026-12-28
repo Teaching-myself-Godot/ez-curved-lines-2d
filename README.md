@@ -1010,6 +1010,7 @@ With this form the following `ScalableVectorShape2D` properties can be edited:
   - over the middle of the shape's outline
   - entirely outside the shapes's outline
   - entirely inside the shape's outline
+- When a `Line2D` is assigned, you can now also use a convencience batch insert button for keyframes on all its stroke_width control points.
 
 When a `Line2D` is assigned to draw the stroke with, these properties will be kept synchronized with the `ScalableVectorShape2D` properties.
 

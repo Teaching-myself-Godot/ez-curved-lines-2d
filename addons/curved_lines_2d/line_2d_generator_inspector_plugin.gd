@@ -15,6 +15,7 @@ func _can_handle(obj) -> bool:
 	return (
 		obj is DrawablePath2D or
 		obj is ScalableVectorShape2D or
+		obj is Line2D or
 		obj is AdaptableVectorShape3D or
 		obj is TextureRect or
 		obj is Button or
@@ -76,8 +77,16 @@ func _parse_group(object: Object, group: String) -> void:
 func _parse_property(object: Object, type: Variant.Type, name: String, hint_type: PropertyHint, hint_string: String, usage_flags: int, wide: bool) -> bool:
 	if name == "line" and (object is  ScalableVectorShape2D):
 		var assign_stroke_inspector_form = load("res://addons/curved_lines_2d/assign_stroke_inspector_form.tscn").instantiate()
+		var batch_insert_width_curve_form = load("res://addons/curved_lines_2d/batch_insert_width_curve_key_frames_inspector_form.tscn").instantiate()
 		assign_stroke_inspector_form.scalable_vector_shape_2d = object
 		add_custom_control(assign_stroke_inspector_form)
+		batch_insert_width_curve_form.object = object
+		add_custom_control(batch_insert_width_curve_form)
+	elif name == "width_curve" and (object is Line2D):
+		var batch_insert_width_curve_form = load("res://addons/curved_lines_2d/batch_insert_width_curve_key_frames_inspector_form.tscn").instantiate()
+		batch_insert_width_curve_form.object = object
+		batch_insert_width_curve_form.hide_label()
+		add_custom_control(batch_insert_width_curve_form)
 	elif name == "polygon" and (object  is ScalableVectorShape2D):
 		var assign_fill_inspector_form = load("res://addons/curved_lines_2d/assign_fill_inspector_form.tscn").instantiate()
 		assign_fill_inspector_form.scalable_vector_shape_2d = object

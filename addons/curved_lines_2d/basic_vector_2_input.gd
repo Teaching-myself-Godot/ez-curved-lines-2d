@@ -89,7 +89,7 @@ signal commit_value()
 				%XValueEditorSpinSlider.set_value_no_signal(new_val.x)
 				%YValueEditorSpinSlider.set_value_no_signal(new_val.y)
 
-var _do_emit := true
+var _do_emit := false
 
 func _ready() -> void:
 	for x : EditorSpinSlider in [%XValueEditorSpinSlider, %YValueEditorSpinSlider]:
@@ -106,6 +106,7 @@ func _ready() -> void:
 	%XValueEditorSpinSlider.value = value.x
 	%YValueEditorSpinSlider.value = value.y
 	%Label.text = label
+	_do_emit = true
 
 
 func set_value_no_signal(new_val : Vector2):

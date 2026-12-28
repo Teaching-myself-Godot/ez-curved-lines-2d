@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://bm31gemem22uc"]
+[gd_scene format=3 uid="uid://bm31gemem22uc"]
 
 [ext_resource type="Script" uid="uid://bv0hffvudv51d" path="res://addons/curved_lines_2d/assign_stroke_inspector_form.gd" id="1_j8wjx"]
 
-[node name="AssignStrokeInspectorForm" type="VBoxContainer"]
+[node name="AssignStrokeInspectorForm" type="VBoxContainer" unique_id=1448219613]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -10,57 +10,54 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_j8wjx")
 
-[node name="ButtonContainer" type="HBoxContainer" parent="."]
+[node name="ButtonContainer" type="HBoxContainer" parent="." unique_id=974526189]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="ButtonContainer"]
-clip_contents = true
+[node name="Label2" type="Label" parent="ButtonContainer" unique_id=1933574079]
 custom_minimum_size = Vector2(140, 0)
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "This will create a new Line2D node and assign it to the line property of this ScalableVectorScape2D."
 mouse_filter = 0
 text = "Add Line2D Stroke *"
 
-[node name="CreateStrokeButton" type="Button" parent="ButtonContainer"]
+[node name="CreateStrokeButton" type="Button" parent="ButtonContainer" unique_id=1258080177]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 3
 tooltip_text = "This will create a new Line2D node and assign it to the line property of this ScalableVectorScape2D."
 text = "Add Line2D Stroke"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ButtonContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="ButtonContainer" unique_id=356598274]
 layout_mode = 2
 
-[node name="ButtonContainer3" type="HBoxContainer" parent="."]
+[node name="ButtonContainer3" type="HBoxContainer" parent="." unique_id=1216164804]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="ButtonContainer3"]
-clip_contents = true
+[node name="Label2" type="Label" parent="ButtonContainer3" unique_id=347792820]
 custom_minimum_size = Vector2(140, 0)
+clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "This will create a new Polygon2D node and assign it to the poly_stroke property of this ScalableVectorScape2D."
 mouse_filter = 0
 text = "Add Polygon2D Stroke *"
 
-[node name="CreatePolyStrokeButton" type="Button" parent="ButtonContainer3"]
+[node name="CreatePolyStrokeButton" type="Button" parent="ButtonContainer3" unique_id=993767506]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 3
 tooltip_text = "This will create a new Polygon2D node and assign it to the poly_stroke property of this ScalableVectorScape2D."
 text = "Add  Polygon2D Stroke"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ButtonContainer3"]
+[node name="HSeparator" type="HSeparator" parent="." unique_id=1525560584]
 layout_mode = 2
 
-[node name="HSeparator" type="HSeparator" parent="."]
+[node name="ButtonContainer2" type="HBoxContainer" parent="." unique_id=1400195148]
 layout_mode = 2
 
-[node name="ButtonContainer2" type="HBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="Label2" type="Label" parent="ButtonContainer2"]
+[node name="Label2" type="Label" parent="ButtonContainer2" unique_id=801874545]
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -70,19 +67,19 @@ Use this for advanced features which are already built-in into godot, like gradi
 mouse_filter = 0
 text = "Edit Line2D *"
 
-[node name="GotoLine2DButton" type="Button" parent="ButtonContainer2"]
+[node name="GotoLine2DButton" type="Button" parent="ButtonContainer2" unique_id=640932753]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 3
 tooltip_text = "Click on this button to select the Line2D node that is assigned to this shape  in the Scene Tree.
 
 Use this for advanced features which are already built-in into godot, like gradients, width curvature, and repeating textures."
 text = "Edit Line2D"
 
-[node name="ButtonContainer4" type="HBoxContainer" parent="."]
+[node name="ButtonContainer4" type="HBoxContainer" parent="." unique_id=208482608]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="ButtonContainer4"]
+[node name="Label2" type="Label" parent="ButtonContainer4" unique_id=1233677330]
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -92,10 +89,10 @@ Use this for advanced features which are already built-in into godot, like image
 mouse_filter = 0
 text = "Edit Polygon2D *"
 
-[node name="GotoPolygon2DButton" type="Button" parent="ButtonContainer4"]
+[node name="GotoPolygon2DButton" type="Button" parent="ButtonContainer4" unique_id=1900891075]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 2
+size_flags_horizontal = 3
 tooltip_text = "Click on this button to select the Polygon2D node that is assigned to this shape  in the Scene Tree.
 
 Use this for advanced features which are already built-in into godot, like image textures."

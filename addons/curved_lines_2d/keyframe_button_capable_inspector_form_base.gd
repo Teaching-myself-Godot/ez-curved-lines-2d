@@ -17,7 +17,8 @@ func _initialize_keyframe_capabilities():
 	if is_instance_valid(animation_player_editor):
 		animation_under_edit_button = animation_player_editor.find_child("*OptionButton*", true, false)
 		animation_postion_spinbox = animation_player_editor.find_child("*SpinBox*", true, false)
-		animation_player_editor.visibility_changed.connect(_on_key_frame_capabilities_changed)
+		if not animation_player_editor.visibility_changed.is_connected(_on_key_frame_capabilities_changed):
+			animation_player_editor.visibility_changed.connect(_on_key_frame_capabilities_changed)
 		if is_instance_valid(animation_under_edit_button):
 			animation_under_edit_button.item_selected.connect(func(_sid): _on_key_frame_capabilities_changed)
 	_on_key_frame_capabilities_changed()

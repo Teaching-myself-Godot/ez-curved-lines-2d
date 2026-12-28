@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://cb72od43gg2ew"]
+[gd_scene format=3 uid="uid://cb72od43gg2ew"]
 
 [ext_resource type="Script" uid="uid://cm4sio0ryplts" path="res://addons/curved_lines_2d/batch_insert_curve_point_key_frames_inspector_form.gd" id="1_65iy1"]
 [ext_resource type="Texture2D" uid="uid://31qakec1dm6y" path="res://addons/curved_lines_2d/Key.svg" id="2_2yrvp"]
 
-[node name="BatchInsertCurvePointKeyFramesInspectorForm" type="VBoxContainer"]
+[node name="BatchInsertCurvePointKeyFramesInspectorForm" type="VBoxContainer" unique_id=299733335]
 anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
@@ -14,13 +14,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_65iy1")
 
-[node name="HSeparator2" type="HSeparator" parent="."]
+[node name="HSeparator2" type="HSeparator" parent="." unique_id=140171770]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1360820663]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="HBoxContainer"]
+[node name="Label" type="Label" parent="HBoxContainer" unique_id=11957650]
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "- Clicking this button will insert key frames for all the curve points and control points at the current animation postion for all their property tracks
@@ -29,7 +29,7 @@ tooltip_text = "- Clicking this button will insert key frames for all the curve 
 mouse_filter = 0
 text = "Insert key frames*"
 
-[node name="BatchInsertButton" type="Button" parent="HBoxContainer"]
+[node name="BatchInsertButton" type="Button" parent="HBoxContainer" unique_id=1693370891]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -40,7 +40,7 @@ disabled = true
 text = "Batch insert"
 icon = ExtResource("2_2yrvp")
 
-[node name="HSeparator" type="HSeparator" parent="."]
+[node name="HSeparator" type="HSeparator" parent="." unique_id=719689358]
 layout_mode = 2
 
 [connection signal="pressed" from="HBoxContainer/BatchInsertButton" to="." method="_on_batch_insert_button_pressed"]

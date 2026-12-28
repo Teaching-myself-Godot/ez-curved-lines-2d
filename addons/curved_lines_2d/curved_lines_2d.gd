@@ -46,6 +46,7 @@ const SETTING_NAME_NUDGE := "addons/curved_lines_2d/nudge"
 
 const SETTING_NAME_KEEP_DRAWING := "addons/curved_lines_2d/keep_drawing"
 const SETTING_NAME_FREEHAND_DRAW_GRANULARITY := "addons/curved_lines_2d/granularity"
+const SETTING_NAME_BRUSH_SHAPE_FIDELITY := "addons/curved_lines_2d/brush_shape_fidelity"
 const SETTING_NAME_APPLY_CURVE_FITTING := "addons/curved_lines_2d/apply_curve_fitting"
 const SETTING_NAME_CLOSE_PENCIL_PATH := "addons/curved_lines_2d/close_pencil_path"
 const SETTING_NAME_BRUSH_SHAPE := "addons/curved_lines_2d/brush_shape"
@@ -53,6 +54,9 @@ const SETTING_NAME_BRUSH_SIZE_X := "addons/curved_lines_2d/brush_size_x"
 const SETTING_NAME_BRUSH_SIZE_Y := "addons/curved_lines_2d/brush_size_y"
 const SETTING_NAME_BRUSH_ROTATION := "addons/curved_lines_2d/brush_rotation"
 const SETTING_NAME_BRUSH_FILL_IN_PARENT_SHAPE := "addons/curved_lines_2d/fill_in_parent_shape_with_brush"
+const SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER := "addons/curved_lines_2d/maximum_pen_pressure_multiplier"
+const SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER := "addons/curved_lines_2d/minimum_pen_pressure_multiplier"
+
 
 const VIEWPORT_ORANGE := Color(0.737, 0.463, 0.337)
 const WIDTH_CURVE_EDIT_CLAMP_DISTANCE := 25.0
@@ -131,6 +135,7 @@ var set_global_position_popup_panel : PopupPanel
 var arc_settings_popup_panel : PopupPanel
 
 var _mouse_or_pen_position := Vector2.ZERO
+var _pen_pressure := 0.0
 
 var _vp_horizontal_scrollbar_locked_value := 0.0
 var _locking_vp_horizontal_scrollbar := false
@@ -143,6 +148,7 @@ var _svs_edit_mode := SVSEditMode.NONE
 var _drag_start := Vector2.ZERO
 var _translate_step_drag_start := Vector2.ZERO
 var _lmb_is_down_inside_viewport := false
+var _mouse_in_editor := true
 
 # Hover state helpers
 var _hover_point_idx : int = -1
@@ -172,12 +178,6 @@ var _drawing_pencil_line := false
 var _pencil_start_pos := Vector2.ZERO
 var _pencil_stroke : Array[Vector2] = []
 var _knife_intersections : Array[Vector2] = []
-
-# Brush draw helper vars
-var _current_brush_shape := PackedVector2Array()
-var _current_brush_stroke := PackedVector2Array()
-var _brush_start_pos := Vector2.ZERO
-var _last_brush_pos := Vector2.ZERO
 
 # Draw mode helpers
 var _last_drawn_svs : ScalableVectorShape2D = null
@@ -240,8 +240,8 @@ func _enter_tree():
 		scalable_vector_shapes_2d_dock.shape_created.connect(_on_shape_created)
 	if not scalable_vector_shapes_2d_dock.set_shape_preview.is_connected(_on_shape_preview):
 		scalable_vector_shapes_2d_dock.set_shape_preview.connect(_on_shape_preview)
-	if not scalable_vector_shapes_2d_dock.brush_changed.is_connected(_update_brush):
-		scalable_vector_shapes_2d_dock.brush_changed.connect(_update_brush)
+	if not scalable_vector_shapes_2d_dock.brush_changed.is_connected(_on_brush_changed):
+		scalable_vector_shapes_2d_dock.brush_changed.connect(_on_brush_changed)
 	if not scalable_vector_shapes_2d_dock.create_tab.mode_changed.is_connected(_on_svs_edit_mode_changed):
 		scalable_vector_shapes_2d_dock.create_tab.mode_changed.connect(_on_svs_edit_mode_changed)
 	if not scalable_vector_shapes_2d_dock.create_tab.ellipse_created.is_connected(_on_ellipse_created):
@@ -256,7 +256,11 @@ func _enter_tree():
 	svs_edit_buttons = load("res://addons/curved_lines_2d/svs_edit_buttons.tscn").instantiate()
 	var canvas_editor_buttons_container = _find_canvas_item_editor_control().find_child("*HFlowContainer*", true, false)
 	canvas_editor_buttons_container.add_child(svs_edit_buttons)
-	_update_brush()
+	if not _find_canvas_item_editor_control().mouse_exited.is_connected(_on_mouse_exited):
+		_find_canvas_item_editor_control().mouse_exited.connect(_on_mouse_exited)
+	if not _find_canvas_item_editor_control().mouse_entered.is_connected(_on_mouse_entered):
+		_find_canvas_item_editor_control().mouse_entered.connect(_on_mouse_entered)
+	_on_brush_changed()
 
 	if not _get_select_mode_button().toggled.is_connected(_on_select_mode_toggled):
 		_get_select_mode_button().toggled.connect(_on_select_mode_toggled)
@@ -268,6 +272,16 @@ func _enter_tree():
 	_snap_dialog = _find_snap_dialog()
 	if is_instance_valid(_snap_dialog) and not _snap_dialog.confirmed.is_connected(_on_confirm_grid_snap_settings):
 		_snap_dialog.confirmed.connect(_on_confirm_grid_snap_settings)
+
+
+func _on_mouse_exited() -> void:
+	_mouse_in_editor = false
+	update_overlays()
+
+
+func _on_mouse_entered() -> void:
+	_mouse_in_editor = true
+	update_overlays()
 
 
 func _find_snap_dialog() -> AcceptDialog:
@@ -427,19 +441,8 @@ func _is_ctrl_or_cmd_pressed() -> bool:
 	return Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META)
 
 
-func _update_brush(via_hotkey := false) -> void:
-	var current_brush_curve := Curve2D.new()
-	if _get_brush_shape() == BrushShape.ELLIPSE:
-		ScalableVectorShape2D.set_ellipse_points(current_brush_curve,
-				Vector2(_get_brush_size_x(), _get_brush_size_y()), Vector2.ZERO,
-					deg_to_rad(_get_brush_rotation()))
-	else:
-		ScalableVectorShape2D.set_rect_points(current_brush_curve,
-				_get_brush_size_x(), _get_brush_size_y(), 0.0, 0.0, Vector2.ZERO,
-					deg_to_rad(_get_brush_rotation()))
-	_current_brush_shape = current_brush_curve.tessellate(_get_default_max_stages(), _get_default_tolerance_degrees())
-	if via_hotkey:
-		scalable_vector_shapes_2d_dock.sync_draw_settings()
+func _on_brush_changed(via_hotkey := false) -> void:
+	PolygonBrushTool.update_brush(via_hotkey, _pen_pressure, scalable_vector_shapes_2d_dock.sync_draw_settings)
 
 
 func _on_shape_preview(curve : Curve2D):
@@ -971,6 +974,8 @@ func _draw_rect_control_point_handle(viewport_control : Control, svs : ScalableV
 
 
 func _draw_hint(viewport_control : Control, txt : String, force_draw := false) -> void:
+	if not _mouse_in_editor:
+		return
 	if set_global_position_popup_panel.visible:
 		return
 	if not _get_select_mode_button().button_pressed:
@@ -1613,70 +1618,6 @@ func _show_draw_line_hints(viewport_control : Control) -> void:
 			])
 
 
-func _draw_brush_stroke(viewport_control : Control, pts : Array) -> void:
-	match _get_default_paint_order():
-		PaintOrder.MARKERS_STROKE_FILL, PaintOrder.STROKE_FILL_MARKERS, PaintOrder.STROKE_MARKERS_FILL:
-			if _is_add_stroke_enabled():
-				viewport_control.draw_polyline(pts, _get_default_stroke_color(), _get_default_stroke_width() * EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale().x, true)
-			if _is_add_fill_enabled() and _polygon_can_be_drawn(pts):
-				viewport_control.draw_polygon(pts, [_get_default_fill_color()])
-		PaintOrder.MARKERS_FILL_STROKE, PaintOrder.FILL_STROKE_MARKERS, PaintOrder.FILL_MARKERS_STROKE, _:
-			if _is_add_fill_enabled() and _polygon_can_be_drawn(pts):
-				viewport_control.draw_polygon(pts, [_get_default_fill_color()])
-			if _is_add_stroke_enabled():
-				viewport_control.draw_polyline(pts, _get_default_stroke_color(), _get_default_stroke_width() * EditorInterface.get_editor_viewport_2d().get_final_transform().get_scale().x, true)
-	if not _is_add_fill_enabled() and not _is_add_stroke_enabled():
-		viewport_control.draw_polyline(pts, Color.LIME, 1.0, true)
-
-
-
-func _handle_brush_draw(viewport_control : Control) -> void:
-	var ctrl_hint := (
-		"- Toggle brush shape between Rectangle and Ellipse (Ctrl/Cmd held)"
-			if _is_ctrl_or_cmd_pressed() else
-		"- Use Ctrl+mousewheel to toggle brush shape (Cmd on mac)"
-	)
-	var shift_hint := (
-		"- Use mousewheel to resize brush (Shift held)"
-			if Input.is_key_pressed(KEY_SHIFT) else
-		"- Use Shift+mousewheel to resize brush"
-	)
-	var ctr_shift_hint := (
-		"- Use mousewheel to rotate brush (Ctr+Shift held)"
-			if Input.is_key_pressed(KEY_SHIFT) and _is_ctrl_or_cmd_pressed() else
-		"- Use Ctrl+Shift+mousewheel to rotate brush"
-	)
-	var cmd_key_hints := (
-			("\n" + ctrl_hint if not Input.is_key_pressed(KEY_SHIFT) else "") +
-			("\n" + shift_hint if not _is_ctrl_or_cmd_pressed() else "") +
-			("\n" + ctr_shift_hint)
-	)
-	var sel := EditorInterface.get_selection().get_selected_nodes().pop_back()
-	var mul := _get_svp_transform(
-		sel if sel else EditorInterface.get_edited_scene_root()
-	)
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		if not _current_brush_stroke.is_empty():
-			var pts := Array(_current_brush_stroke).map(func(p): return _vp_transform(p * mul))
-			pts.append(pts[0])
-			_draw_brush_stroke(viewport_control, pts)
-		_draw_hint(viewport_control, "- Release left mouse button finish drawing" + cmd_key_hints)
-	else:
-		var mouse_pos := _mouse_or_pen_position
-		if _is_snapped_to_pixel():
-			mouse_pos = mouse_pos.snapped(_get_snap_resolution())
-		var pts := Array(Geometry2DUtil.get_polygon_at_granularity(_current_brush_shape,
-				_get_guarded_brush_granularity()
-		)).map(func(p): return _vp_transform(p * Transform2D(mul.get_rotation(), mul.get_scale(), 0.0, Vector2.ZERO) + mouse_pos))
-		_draw_brush_stroke(viewport_control, pts)
-		_draw_hint(viewport_control, "- Hold and drag left mouse button to draw a polygon with brush" +
-				cmd_key_hints
-		)
-
-	if _is_svs_valid(sel):
-		_draw_curve(viewport_control, sel)
-
-
 func _handle_paint_bone_draw(viewport_control : Control) -> void:
 	var sel := EditorInterface.get_selection().get_selected_nodes().pop_back()
 	if not sel is ScalableVectorShape2D:
@@ -1721,10 +1662,7 @@ func _handle_paint_bone_draw(viewport_control : Control) -> void:
 
 
 func _editor_has_cursor() -> bool:
-	return (EditorInterface.get_editor_viewport_2d()
-			.get_visible_rect()
-			.has_point(_vp_transform(
-				_mouse_or_pen_position)))
+	return _mouse_in_editor
 
 
 func _handle_create_ellipse_preview(viewport_control : Control) -> void:
@@ -1769,7 +1707,9 @@ func _forward_canvas_draw_over_viewport(viewport_control: Control) -> void:
 	elif _svs_edit_mode == SVSEditMode.PENCIL:
 		return _handle_pencil_draw(viewport_control)
 	elif _svs_edit_mode == SVSEditMode.BRUSH:
-		return _handle_brush_draw(viewport_control)
+		return PolygonBrushTool.draw(viewport_control, _mouse_in_editor, _mouse_or_pen_position,
+				_is_ctrl_or_cmd_pressed(), _is_snapped_to_pixel(), _get_snap_resolution(),
+				_draw_hint, _draw_curve, _get_svp_transform, _vp_transform)
 	elif _svs_edit_mode == SVSEditMode.KNIFE:
 		return _handle_knife_draw(viewport_control)
 	elif _svs_edit_mode == SVSEditMode.PAINT_BONE:
@@ -2664,6 +2604,7 @@ func _create_freehand_shape(name : String) -> ScalableVectorShape2D:
 	new_shape.curve = Curve2D.new()
 	_create_shape(new_shape, EditorInterface.get_edited_scene_root(), name, true)
 	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
+	_last_drawn_svs = current_selection
 	return current_selection
 
 
@@ -2790,7 +2731,6 @@ func _handle_pencil_draw_input(event : InputEvent) -> bool:
 					svs.curve = _polyline_to_curve(poly)
 					if _get_close_pencil_path() and _pencil_stroke.size() > 1:
 						svs.curve.add_point(svs.to_local(_pencil_stroke[0]))
-					_last_drawn_svs = svs
 					if _get_keep_drawing_behavior() == KeepDrawingBehavior.KEEP_DRAWING_ON_SAME_PARENT:
 						select_node_reversibly(svs.get_parent())
 					else:
@@ -2807,18 +2747,6 @@ func _handle_pencil_draw_input(event : InputEvent) -> bool:
 			return true
 
 	return false
-
-
-func _set_curve_from_brush_stroke(svs : ScalableVectorShape2D, pts : PackedVector2Array) -> void:
-	svs.global_position = _brush_start_pos
-	var poly := PackedVector2Array(Array(pts).map(func(p): return svs.to_local(p)))
-	if _apply_curve_fitting():
-		var fitness_prep := BasicFit.prepare_polyline_segments(poly, 0.5 * (_get_brush_size_x() + _get_brush_size_y()))
-		poly.append(poly[0])
-		svs.curve = BasicFit.fit_curve_to_polyline(poly, fitness_prep)
-	else:
-		poly.append(poly[0])
-		svs.curve = _polyline_to_curve(poly)
 
 
 func _get_points_from_node(node : Node) -> Array[PackedVector2Array]:
@@ -2866,121 +2794,12 @@ func _extract_svs_from_selected_node() -> void:
 				true, node.get_parent())
 
 
-func _handle_brush_draw_input(event : InputEvent) -> bool:
-	var current_selection := EditorInterface.get_selection().get_selected_nodes().pop_back()
-	var pos := _svp_mouse_pos(
-			_mouse_or_pen_position,
-			current_selection if current_selection else EditorInterface.get_edited_scene_root()
-	)
-	if _is_snapped_to_pixel():
-		pos = pos.snapped(_get_snap_resolution())
+func _lock_vp_scroll(apply_lock := true):
+	if not apply_lock:
+		_locking_vp_horizontal_scrollbar = false
+		_locking_vp_vertical_scrollbar = false
+		return
 
-	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		update_overlays()
-		if event.is_pressed():
-			_brush_start_pos = pos
-			_last_brush_pos = pos
-			var new_stroke := PackedVector2Array(Array(_current_brush_shape.duplicate()).map(func(p): return p + pos))
-			_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-					_get_guarded_brush_granularity())
-
-		else:
-			if is_instance_valid(current_selection):
-				var svs := _create_freehand_shape("BrushStroke")
-				_set_curve_from_brush_stroke(svs, _current_brush_stroke)
-				_current_brush_stroke.clear()
-				_last_drawn_svs = svs
-				if _get_keep_drawing_behavior() == KeepDrawingBehavior.KEEP_DRAWING_ON_SAME_PARENT:
-					select_node_reversibly(svs.get_parent())
-				else:
-					svs_edit_buttons.set_default_mode(true)
-				update_overlays()
-		return true
-	else:
-		if _is_ctrl_or_cmd_pressed() or Input.is_key_pressed(KEY_SHIFT):
-			_lock_vp_scroll()
-		else:
-			_locking_vp_horizontal_scrollbar = false
-			_locking_vp_vertical_scrollbar = false
-
-	if (event is InputEventMouseButton and
-		(event as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and
-		(event as InputEventMouseButton).pressed
-	):
-		if _is_ctrl_or_cmd_pressed() and Input.is_key_pressed(KEY_SHIFT):
-			var new_rotation := (
-				_get_brush_rotation() + 1
-						if event.button_index == MOUSE_BUTTON_WHEEL_UP else
-				_get_brush_rotation() - 1
-			)
-			if new_rotation < 0:
-				new_rotation = 359
-			elif new_rotation > 360:
-				new_rotation = 1
-			ProjectSettings.set_setting(SETTING_NAME_BRUSH_ROTATION, new_rotation)
-			_update_brush(true)
-			update_overlays()
-			return true
-		elif _is_ctrl_or_cmd_pressed():
-			match _get_brush_shape():
-				BrushShape.ELLIPSE:
-					ProjectSettings.set_setting(SETTING_NAME_BRUSH_SHAPE, BrushShape.RECTANGLE)
-				BrushShape.RECTANGLE:
-					ProjectSettings.set_setting(SETTING_NAME_BRUSH_SHAPE, BrushShape.ELLIPSE)
-			_update_brush(true)
-			update_overlays()
-			return true
-		elif Input.is_key_pressed(KEY_SHIFT):
-			var new_x := _get_brush_size_x() + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
-			var new_y := _get_brush_size_y() + (1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
-			if new_x < 1:
-				new_x = 1
-			if new_y < 1:
-				new_y = 1
-			ProjectSettings.set_setting(SETTING_NAME_BRUSH_SIZE_X, new_x)
-			ProjectSettings.set_setting(SETTING_NAME_BRUSH_SIZE_Y, new_y)
-			_update_brush(true)
-			update_overlays()
-			return true
-
-	if event is InputEventMouseMotion:
-		update_overlays()
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and pos.distance_to(_last_brush_pos):
-			var merge_target := Array(_current_brush_shape.duplicate()).map(func(p): return p + pos)
-			var direction := _last_brush_pos.direction_to(pos)
-			var extreme1 : Vector2 = Geometry2DUtil.get_closest_point_on_polyline(
-					direction.rotated(deg_to_rad(-90.0)) * max(_get_brush_size_x(), _get_brush_size_y()),
-					_current_brush_shape
-			)
-			var extreme2 := Geometry2DUtil.get_closest_point_on_polyline(
-					direction.rotated(deg_to_rad(90.0)) * max(_get_brush_size_x(), _get_brush_size_y()),
-					_current_brush_shape
-			)
-			var stroke_rect_poly := PackedVector2Array([
-				extreme1 + _last_brush_pos,
-				extreme2 + _last_brush_pos,
-				extreme2 + pos,
-				extreme1 + pos
-			])
-			_last_brush_pos = pos
-			var res0 := Geometry2D.merge_polygons(_current_brush_stroke, stroke_rect_poly)
-			var res := Geometry2D.merge_polygons(res0[0], merge_target)
-			if res.size() > 0:
-				var new_stroke := res[0]
-				if _is_svs_valid(current_selection):
-					var svs := current_selection as ScalableVectorShape2D
-					var intersect_target := Array(svs.tessellate()).map(func(p): return svs.to_global(p))
-					if _get_brush_fill_in_parent_shape():
-						var res1 := Geometry2D.intersect_polygons(res[0], intersect_target)
-						if res1.size() == 1:
-							new_stroke = res1[0]
-				_current_brush_stroke = Geometry2DUtil.get_polygon_at_granularity(new_stroke,
-						_get_guarded_brush_granularity())
-			return true
-	return false
-
-
-func _lock_vp_scroll():
 	var vp_horiz_scrollbar := _get_vp_h_scroll_bar()
 	if vp_horiz_scrollbar is HScrollBar:
 		if not _locking_vp_horizontal_scrollbar:
@@ -3213,6 +3032,7 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 		_mouse_or_pen_position = EditorInterface.get_editor_viewport_2d().get_final_transform().affine_inverse() * event.position
 		if not _mouse_in_editor:
 			_on_mouse_entered()
+		_pen_pressure = event.pressure
 
 	if (event is InputEventMouseButton
 			and event.button_index == MOUSE_BUTTON_LEFT
@@ -3297,7 +3117,11 @@ func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	elif _svs_edit_mode == SVSEditMode.PENCIL or _svs_edit_mode == SVSEditMode.KNIFE:
 		return _handle_pencil_draw_input(event)
 	elif _svs_edit_mode == SVSEditMode.BRUSH:
-		return _handle_brush_draw_input(event)
+		return PolygonBrushTool.handle_input(event, _mouse_or_pen_position, _pen_pressure,
+				_is_ctrl_or_cmd_pressed(), _is_snapped_to_pixel(), _get_snap_resolution(),
+				scalable_vector_shapes_2d_dock.sync_draw_settings, _polyline_to_curve,
+				_create_freehand_shape, select_node_reversibly, svs_edit_buttons,
+				_lock_vp_scroll, _svp_mouse_pos, update_overlays)
 	elif _svs_edit_mode == SVSEditMode.PAINT_BONE:
 		return _handle_bone_paint_input(event)
 	elif _svs_edit_mode == SVSEditMode.CREATE_ELLIPSE or _svs_edit_mode == SVSEditMode.CREATE_RECT:
@@ -3890,11 +3714,10 @@ static func _get_keep_drawing_behavior() -> KeepDrawingBehavior:
 	return KeepDrawingBehavior.KEEP_DRAWING_ON_SAME_PARENT
 
 
-static func _get_guarded_brush_granularity() -> float:
-	return min(
-		min(_get_freehand_draw_granularity(), float(_get_brush_size_x()) * (2.0/3.0)),
-		float(_get_brush_size_y()) * (2.0/3.0)
-	)
+static func _get_brush_shape_fidelity() -> int:
+	if ProjectSettings.has_setting(SETTING_NAME_BRUSH_SHAPE_FIDELITY):
+		return ProjectSettings.get_setting(SETTING_NAME_BRUSH_SHAPE_FIDELITY)
+	return 1
 
 
 static func _get_freehand_draw_granularity() -> int:
@@ -3919,6 +3742,18 @@ static func _get_brush_size_x() -> float:
 	if ProjectSettings.has_setting(SETTING_NAME_BRUSH_SIZE_X):
 		return ProjectSettings.get_setting(SETTING_NAME_BRUSH_SIZE_X)
 	return 25.0
+
+
+static func _get_maximum_pen_pressure_multiplier() -> float:
+	if ProjectSettings.has_setting(SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER):
+		return ProjectSettings.get_setting(SETTING_NAME_MAXIMUM_PEN_PRESSURE_MULTIPLIER)
+	return 1.0
+
+
+static func _get_minimum_pen_pressure_multiplier() -> float:
+	if ProjectSettings.has_setting(SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER):
+		return ProjectSettings.get_setting(SETTING_NAME_MINIMUM_PEN_PRESSURE_MULTIPLIER)
+	return 0.0
 
 
 static func _get_brush_size_y() -> float:
@@ -3955,6 +3790,11 @@ static func print_trace() -> void:
 
 
 func _exit_tree():
+	if _find_canvas_item_editor_control().mouse_exited.is_connected(_on_mouse_exited):
+		_find_canvas_item_editor_control().mouse_exited.disconnect(_on_mouse_exited)
+	if _find_canvas_item_editor_control().mouse_entered.is_connected(_on_mouse_entered):
+		_find_canvas_item_editor_control().mouse_entered.disconnect(_on_mouse_entered)
+
 	if _get_select_mode_button().toggled.is_connected(_on_select_mode_toggled):
 		_get_select_mode_button().toggled.disconnect(_on_select_mode_toggled)
 
