@@ -1,10 +1,14 @@
 # Changelog
 
-## 3.13.0 - Pen Pressured Polygon Brush
+## 3.13.2 - Pen Pressured Polygon Brush
 
 ### Added
 
 - Pen pressure support for polygon brush tool (experimental)
+
+### Changed
+
+- Fix import with dereferenced clip path via href
 
 
 ## 3.12.1 - The Pen Tool
