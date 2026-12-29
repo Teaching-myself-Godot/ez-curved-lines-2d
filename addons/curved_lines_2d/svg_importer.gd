@@ -794,10 +794,8 @@ func create_path2d(path_name: String, parent: Node, curve: Curve2D, arcs: Array[
 
 	if is_cutout_for:
 		new_path.transform = is_cutout_for.transform.affine_inverse()
-		new_path.set_position_to_center()
 		_post_process_shape(new_path, is_cutout_for, transform, style, scene_root, gradients, true)
 	else:
-		new_path.set_position_to_center()
 		_post_process_shape(new_path, parent, transform, style, scene_root, gradients, false)
 	return new_path
 
