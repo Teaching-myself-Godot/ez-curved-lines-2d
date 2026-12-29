@@ -35,10 +35,22 @@ const CAP_MODE_MAP :  Dictionary[Line2D.LineCapMode, Geometry2D.PolyEndType]  = 
 	Line2D.LINE_CAP_BOX: Geometry2D.END_SQUARE,
 }
 
+const CAP_MODE_MAP_SVG_EXPORT_MAP := {
+	Line2D.LineCapMode.LINE_CAP_NONE: "butt",
+	Line2D.LineCapMode.LINE_CAP_ROUND: "round",
+	Line2D.LineCapMode.LINE_CAP_BOX: "square"
+}
+
 const JOINT_MODE_MAP : Dictionary[Line2D.LineJointMode, Geometry2D.PolyJoinType] = {
 	Line2D.LINE_JOINT_SHARP: Geometry2D.JOIN_MITER,
 	Line2D.LINE_JOINT_BEVEL: Geometry2D.JOIN_SQUARE,
 	Line2D.LINE_JOINT_ROUND: Geometry2D.JOIN_ROUND,
+}
+
+const JOINT_MODE_SVG_EXPORT_MAP := {
+	Line2D.LineJointMode.LINE_JOINT_SHARP: "miter",
+	Line2D.LineJointMode.LINE_JOINT_BEVEL: "bevel",
+	Line2D.LineJointMode.LINE_JOINT_ROUND: "round"
 }
 
 enum ShapeType {
@@ -1656,14 +1668,31 @@ func _svg_path_data_attribute() -> String:
 			curve.get_point_position(i + 1).x,
 			curve.get_point_position(i + 1).y
 		]
-	return path_data + "Z"
+	return path_data + ("Z" if is_curve_closed() else "")
 
 
-func _svg_atyle_attribute() -> String:
-	return "fill: #%s; stroke: #%s; stroke-width: %f;" % [
-		fill_color.to_html(),
-		stroke_color.to_html(),
-		stroke_width
+func _svg_style_attribute_list() -> String:
+	var export_stroke := is_instance_valid(line) or is_instance_valid(poly_stroke)
+	return (
+		("style=\"%s\" " % [
+			("fill-opacity:%f;" % fill_color.a) if is_instance_valid(polygon) else "fill:none;"
+		]) +
+		("fill=\"#%s\" " % fill_color.to_html(false) if is_instance_valid(polygon) else "") +
+		#("fill-opacity=\"%f\" " % fill_color.a if is_instance_valid(polygon) else "") +
+		("stroke=\"#%s\" " % stroke_color.to_html(false) if export_stroke else "") +
+		("stroke-opacity=\"%f\" " % stroke_color.a if export_stroke else "") +
+		("stroke-width=\"%f\" " % stroke_width if export_stroke  else "") +
+		("stroke-linecap=\"%s\" " % CAP_MODE_MAP_SVG_EXPORT_MAP[begin_cap_mode] if export_stroke else "") +
+		("stroke-linejoin=\"%s\" " % JOINT_MODE_SVG_EXPORT_MAP[line_joint_mode] if export_stroke else "") +
+		("stroke-miterlimit=\"4.0\"" if export_stroke and line_joint_mode == Line2D.LineJointMode.LINE_JOINT_SHARP else "")
+	)
+
+
+func _svg_transform() -> String:
+	return "matrix(%f %f %f %f %f %f)" % [
+		transform[0][0], transform[0][1],
+		transform[1][0], transform[1][1],
+		transform[2][0], transform[2][1]
 	]
 
 func to_svg_xml() -> String:
@@ -1671,8 +1700,9 @@ func to_svg_xml() -> String:
 		return "<ellipse />"
 	elif shape_type == ShapeType.RECT:
 		return "<rect />"
-	return "<path style=\"%s\" d=\"%s\" />" % [
-		_svg_atyle_attribute(),
+	return "<path %s transform=\"%s\" d=\"%s\" />" % [
+		_svg_style_attribute_list(),
+		_svg_transform(),
 		_svg_path_data_attribute()
 	]
 

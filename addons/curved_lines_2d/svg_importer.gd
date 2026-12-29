@@ -808,9 +808,11 @@ func _apply_clip_path_by_href(href : String, svs : ScalableVectorShape2D, scene_
 	for clip_path : ScalableVectorShape2D in clip_path_node.find_children("*", "ScalableVectorShape2D"):
 		clip_path.use_interect_when_clipping = true
 		if clip_path.line:
-			clip_path.line.hide()
+			clip_path.line.free()
+			clip_path.line = null
 		if clip_path.polygon:
-			clip_path.polygon.hide()
+			clip_path.polygon.free()
+			clip_path.polygon = null
 		var applied_clip_path = clip_path.duplicate()
 		new_clip_paths.append(applied_clip_path)
 		_managed_add_child_and_set_owner(svs.get_parent(), applied_clip_path, scene_root)
