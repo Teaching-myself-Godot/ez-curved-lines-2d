@@ -815,9 +815,15 @@ func _apply_clip_path_by_href(href : String, svs : ScalableVectorShape2D, scene_
 		if is_instance_valid(applied_clip_path.line):
 			applied_clip_path.line.free()
 			applied_clip_path.line = null
+		if is_instance_valid(applied_clip_path.poly_stroke):
+			applied_clip_path.poly_stroke.free()
+			applied_clip_path.poly_stroke = null
 		if is_instance_valid(applied_clip_path.polygon):
 			applied_clip_path.polygon.free()
 			applied_clip_path.polygon = null
+		if is_instance_valid(applied_clip_path.collision_object):
+			applied_clip_path.collision_object.free()
+			applied_clip_path.collision_object = null
 		new_clip_paths.append(applied_clip_path)
 		_managed_add_child_and_set_owner(svs.get_parent(), applied_clip_path, scene_root)
 
