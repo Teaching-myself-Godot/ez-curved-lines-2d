@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.13.2 - Pen Pressured Polygon Brush
+## 3.13.3 - Pen Pressured Polygon Brush
 
 ### Added
 
@@ -8,7 +8,8 @@
 
 ### Changed
 
-- Fix import with dereferenced clip path via href
+- Fix svg import with dereferenced clip path via href
+- Removed shape pivot reset in svg importer
 
 
 ## 3.12.1 - The Pen Tool
