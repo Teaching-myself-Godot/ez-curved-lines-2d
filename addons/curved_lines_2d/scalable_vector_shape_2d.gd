@@ -1655,19 +1655,31 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _svg_path_data_attribute() -> String:
 	if curve.point_count < 2:
 		return ""
-	var path_data := "M %f %f C " % [
+	var path_data := "M %f %f " % [
 		curve.get_point_position(0).x,
 		curve.get_point_position(0).y,
 	]
 	for i in curve.point_count - 1:
-		path_data += "%f %f %f %f %f %f " % [
-			curve.get_point_position(i).x + curve.get_point_out(i).x,
-			curve.get_point_position(i).y + curve.get_point_out(i).y,
-			curve.get_point_position(i + 1).x + curve.get_point_in(i + 1).x,
-			curve.get_point_position(i + 1).y + curve.get_point_in(i + 1).y,
-			curve.get_point_position(i + 1).x,
-			curve.get_point_position(i + 1).y
-		]
+		if is_arc_start(i):
+			var arc := arc_list.get_arc_for_point(i)
+			path_data += "A %f %f %f %d %d %f %f " % [
+				arc.radius.x,
+				arc.radius.y,
+				arc.rotation_deg,
+				(1 if arc.large_arc_flag else 0),
+				(1 if arc.sweep_flag else 0),
+				curve.get_point_position(i + 1).x,
+				curve.get_point_position(i + 1).y
+			]
+		else:
+			path_data += "C %f %f %f %f %f %f " % [
+				curve.get_point_position(i).x + curve.get_point_out(i).x,
+				curve.get_point_position(i).y + curve.get_point_out(i).y,
+				curve.get_point_position(i + 1).x + curve.get_point_in(i + 1).x,
+				curve.get_point_position(i + 1).y + curve.get_point_in(i + 1).y,
+				curve.get_point_position(i + 1).x,
+				curve.get_point_position(i + 1).y
+			]
 	return path_data + ("Z" if is_curve_closed() else "")
 
 
