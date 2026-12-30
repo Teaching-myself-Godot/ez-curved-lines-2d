@@ -1683,14 +1683,56 @@ func _svg_path_data_attribute() -> String:
 	return path_data + ("Z" if is_curve_closed() else "")
 
 
+func _get_svg_gradient_stops() -> String:
+	if not (is_instance_valid(polygon) and polygon.texture is GradientTexture2D):
+		return ""
+	var gradient_tex : GradientTexture2D = polygon.texture
+	var stop_str := ""
+	var stop_colors :=  Array(
+		gradient_tex.gradient.colors if gradient_tex.gradient.colors else [
+			Color.WHITE, Color.BLACK
+		]
+	).map(func(gc): return gc * polygon.color)
+	for i in stop_colors.size():
+		var stop_color : Color = stop_colors[i]
+		stop_str += "<stop style=\"stop-color:#%s;stop-opacity:%f;\" offset=\"%f\" />" % [
+			(stop_colors[i] as Color).to_html(false),
+			(stop_colors[i] as Color).a,
+			gradient_tex.gradient.offsets[i]
+		]
+	return stop_str
+
+
+func get_svg_gradient(id := "fixme-unique-gradient-id") -> String:
+	if not (is_instance_valid(polygon) and polygon.texture is GradientTexture2D):
+		return ""
+	var gradient_tex : GradientTexture2D = polygon.texture
+	var box := get_bounding_rect()
+	if gradient_tex.fill == GradientTexture2D.FILL_LINEAR:
+		return "<linearGradient id=\"%s\" x1=\"%f\" y1=\"%f\" x2=\"%f\" y2=\"%f\" gradientUnits=\"userSpaceOnUse\">%s</linearGradient>" % [
+			id,
+			gradient_tex.fill_from.x * box.size.x + box.position.x,
+			gradient_tex.fill_from.y * box.size.y + box.position.y,
+			gradient_tex.fill_to.x * box.size.x + box.position.x,
+			gradient_tex.fill_to.y * box.size.y + box.position.y,
+			_get_svg_gradient_stops()
+		]
+	else:
+		return "<radialGradient id=\"%s\" cx=\"%f\" cy=\"%f\" r=\"%f\" gradientUnits=\"userSpaceOnUse\">%s</radialGradient>" % [
+			id,
+			gradient_tex.fill_from.x * box.size.x + box.position.x,
+			gradient_tex.fill_from.y * box.size.y + box.position.y,
+			(gradient_tex.fill_to * box.size + box.position).length(),
+			_get_svg_gradient_stops()
+		]
 func _svg_style_attribute_list() -> String:
 	var export_stroke := is_instance_valid(line) or is_instance_valid(poly_stroke)
 	return (
 		("style=\"%s\" " % [
 			("fill-opacity:%f;" % fill_color.a) if is_instance_valid(polygon) else "fill:none;"
 		]) +
-		("fill=\"#%s\" " % fill_color.to_html(false) if is_instance_valid(polygon) else "") +
-		#("fill-opacity=\"%f\" " % fill_color.a if is_instance_valid(polygon) else "") +
+		("fill=\"#%s\" " % fill_color.to_html(false) if (is_instance_valid(polygon) and not polygon.texture is GradientTexture2D) else "") +
+		("fill=\"url(#fixme-unique-gradient-id)\" " if (is_instance_valid(polygon) and polygon.texture is GradientTexture2D) else "") +
 		("stroke=\"#%s\" " % stroke_color.to_html(false) if export_stroke else "") +
 		("stroke-opacity=\"%f\" " % stroke_color.a if export_stroke else "") +
 		("stroke-width=\"%f\" " % stroke_width if export_stroke  else "") +

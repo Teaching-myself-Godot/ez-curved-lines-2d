@@ -693,6 +693,7 @@ func _on_selection_changed():
 
 	if _is_svs_valid(current_selection):
 		print("<svg>")
+		print("<defs>" + (current_selection as ScalableVectorShape2D).get_svg_gradient() + "</defs> ")
 		print((current_selection as ScalableVectorShape2D).to_svg_xml())
 		print("</svg>")
 		scalable_vector_shapes_2d_dock.create_tab.enable_svs_editors()
